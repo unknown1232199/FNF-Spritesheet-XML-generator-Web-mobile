@@ -42,16 +42,7 @@
 </main>
 
 <style>
-	main {
-		width: 100%;
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: clamp(8px, 2vw, 20px);
-		box-sizing: border-box;
-	}
-
 	#title {
-		font-size: clamp(1.25rem, 4vw, 2rem);
 		text-align: center;
 		padding-left: 5px;
 		padding-right: 5px;
@@ -69,53 +60,12 @@
 
 	#character-name-control {
 		display: grid;
-		grid-template-columns: 9rem minmax(0, 1fr);
-		gap: 8px;
-		align-items: center;
-	}
-
-	#character-name-control input {
-		width: 100%;
-		min-width: 0;
-		box-sizing: border-box;
-	}
-
-	#app-tabs > * {
-		min-width: 0;
-	}
-
-	@media (max-width: 600px) {
-		#character-name-control {
-			grid-template-columns: 1fr;
-			gap: 4px;
-			margin: 10px 0;
-		}
-
-		#character-name-control > label {
-			transform: none;
-		}
-
-		#app-tabs {
-			height: auto;
-			min-height: 3rem;
-		}
-
-		#app-tabs button {
-			min-height: 48px;
-			padding: 6px;
-			font-size: 0.88rem;
-		}
+		grid-template-columns: 9rem 80%;
 	}
 
 	#character-name-control > label {
 		display: flex;
 		align-items: center;
 		transform: translateY(-10%);
-	}
-
-	@media (max-width: 600px) {
-		#character-name-control > label {
-			transform: none;
-		}
 	}
 </style>

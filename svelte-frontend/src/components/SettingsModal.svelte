@@ -76,29 +76,7 @@
 
 <style>
     #modal-content {
-        width: min(60vw, 720px);
-        max-width: 100%;
-    }
-
-    @media (max-width: 600px) {
-        #modal-content {
-            width: calc(100vw - 56px);
-        }
-
-        #modal-content fieldset {
-            min-width: 0;
-            padding: 10px;
-        }
-
-        #modal-content label {
-            display: block;
-            margin: 8px 0;
-        }
-
-        #modal-content input[type="text"],
-        #modal-content input[type="number"] {
-            width: 100%;
-        }
+        width: 60vw;
     }
 
     h2 {

@@ -128,55 +128,30 @@ export function removeNumericSuffix(str: string, limit:number)
  * @param {SpriteFrameData} frameInfo 
  * @returns {Promise<HTMLImageElement>}
  */
-// A spritesheet can contain hundreds of frames. Decode its source PNG only
-// once and share the same HTMLImageElement between all of those previews.
-const spritesheetImageCache = new Map<string, Promise<HTMLImageElement>>();
-const singleFrameImageCache = new WeakMap<File, Promise<HTMLImageElement>>();
-
-async function decodeImageData(imgdata: string): Promise<HTMLImageElement>
+export async function makeImage(frameInfo: SpriteFrameData): Promise<HTMLImageElement>
 {
+    let imgdata: string;
+    if(frameInfo.type == 'single_frame')
+    {
+        let img = frameInfo.imgfileref;
+        imgdata = 'data:image/png;base64,' + base64EncArr(new Uint8Array(await img.arrayBuffer()));
+    }
+    else
+    {
+        const spshB64 = getFromStore(spritesheet_map).get(frameInfo.spritesheetId);
+        if(spshB64 !== undefined)
+        {
+            imgdata = 'data:image/png;base64,' + spshB64[0];
+        }
+        else
+        {
+            imgdata = 'data:image/png;base64,';
+        }
+    }
     const imgelem = new Image();
-    imgelem.decoding = 'async';
     imgelem.src = imgdata;
     await imgelem.decode();
     return imgelem;
-}
-
-export async function makeImage(frameInfo: SpriteFrameData): Promise<HTMLImageElement>
-{
-    if (frameInfo.type === 'single_frame')
-    {
-        const file = frameInfo.imgfileref;
-        let imagePromise = singleFrameImageCache.get(file);
-        if (!imagePromise)
-        {
-            imagePromise = (async () => {
-                const bytes = new Uint8Array(await file.arrayBuffer());
-                return decodeImageData('data:image/png;base64,' + base64EncArr(bytes));
-            })();
-            singleFrameImageCache.set(file, imagePromise);
-            imagePromise.catch(() => singleFrameImageCache.delete(file));
-        }
-        return imagePromise;
-    }
-
-    const cacheKey = frameInfo.spritesheetId;
-    if (!cacheKey)
-        throw new Error('Spritesheet frame is missing its image cache key.');
-
-    let imagePromise = spritesheetImageCache.get(cacheKey);
-    if (!imagePromise)
-    {
-        const storedImage = getFromStore(spritesheet_map).get(cacheKey);
-        if (!storedImage)
-            throw new Error('Spritesheet image is no longer available.');
-
-        imagePromise = decodeImageData('data:image/png;base64,' + storedImage[0]);
-        spritesheetImageCache.set(cacheKey, imagePromise);
-        imagePromise.catch(() => spritesheetImageCache.delete(cacheKey));
-    }
-
-    return imagePromise;
 }
 
 /**

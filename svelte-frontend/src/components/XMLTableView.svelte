@@ -504,55 +504,7 @@
         }
 
         .canvas-div {
-            position: relative;
             height: 30vh;
-            width: 100%;
-            max-width: 100%;
-        }
-
-        #view-container {
-            display: block;
-            width: 100%;
-            max-width: 100%;
-            height: auto;
-        }
-
-        #view-container > div {
-            min-width: 0;
-            width: 100%;
-        }
-
-        .controls-horizontal {
-            width: 100%;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .mini-controls-horizontal {
-            width: 100%;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
-        #mini-table-view > * > table {
-            width: 100%;
-            min-width: 0;
-        }
-
-        .xmlview-input {
-            width: 100%;
-            min-width: 0;
-            margin-right: 0;
-        }
-
-        .xmlview-input > input {
-            width: 100%;
-        }
-
-        .canvas-div canvas {
-            width: 100%;
-            height: auto;
         }
     }
 

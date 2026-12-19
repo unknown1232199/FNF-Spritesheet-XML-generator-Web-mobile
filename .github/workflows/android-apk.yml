@@ -22,8 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      HAS_ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-      HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+      HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -69,13 +68,26 @@ jobs:
         working-directory: svelte-frontend/android
         run: ./gradlew --no-daemon assembleDebug
 
-      - name: Prepare Android signing key
-        if: ${{ env.HAS_ANDROID_KEYSTORE == 'true' }}
+      - name: Decode Android signing key
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > svelte-frontend/android/release.keystore
           test -s svelte-frontend/android/release.keystore
+
+      - name: Detect keystore alias
+        id: signing
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ALIAS="$(keytool -list -keystore svelte-frontend/android/release.keystore -storepass "$ANDROID_KEYSTORE_PASSWORD" 2>/dev/null | awk -F, '/PrivateKeyEntry/ { gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1); print $1; exit }')"
+          if [ -z "$ALIAS" ]; then
+            echo "No PrivateKeyEntry alias was found in the configured keystore."
+            exit 1
+          fi
+          echo "key_alias=$ALIAS" >> "$GITHUB_OUTPUT"
 
       - name: Build signed release APK
         if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
@@ -83,8 +95,8 @@ jobs:
         env:
           STORE_FILE: release.keystore
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew --no-daemon assembleRelease \
             -Pandroid.injected.signing.store.file="$STORE_FILE" \

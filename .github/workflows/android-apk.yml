@@ -27,7 +27,9 @@ jobs:
 
       - name: Read app version
         id: app-version
-        run: echo "version=$(node -p \"require('./svelte-frontend/package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION="$(node -e 'console.log(require("./svelte-frontend/package.json").version)')"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7

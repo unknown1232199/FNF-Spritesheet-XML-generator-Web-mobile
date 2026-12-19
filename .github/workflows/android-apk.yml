@@ -1,0 +1,110 @@
+name: Android APK
+
+on:
+  push:
+    branches: [mobile, mobile-dev]
+    paths:
+      - 'svelte-frontend/**'
+      - 'rust-img-lib/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build native Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_ANDROID_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: svelte-frontend/package-lock.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Install frontend dependencies
+        working-directory: svelte-frontend
+        run: npm install --no-audit --no-fund
+
+      - name: Build Svelte and WebAssembly app
+        working-directory: svelte-frontend
+        run: npm run build
+
+      - name: Generate native Android project
+        working-directory: svelte-frontend
+        run: npx cap add android
+
+      - name: Sync native Android project
+        working-directory: svelte-frontend
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: svelte-frontend/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare Android signing key
+        if: ${{ env.HAS_ANDROID_KEYSTORE == 'true' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > svelte-frontend/android/release.keystore
+          test -s svelte-frontend/android/release.keystore
+
+      - name: Build signed release APK
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
+        working-directory: svelte-frontend/android
+        env:
+          STORE_FILE: release.keystore
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease \
+            -Pandroid.injected.signing.store.file="$STORE_FILE" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: fnf-spritesheet-xml-generator-${{ github.ref_name }}-debug
+          path: svelte-frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed release APK
+        if: ${{ env.HAS_ANDROID_SIGNING == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: fnf-spritesheet-xml-generator-${{ github.ref_name }}-release
+          path: svelte-frontend/android/app/build/outputs/apk/release/app-release*.apk
+          if-no-files-found: warn
+          retention-days: 30

@@ -83,77 +83,12 @@ jobs:
         working-directory: svelte-frontend
         run: npx cap sync android
 
-      - name: Apply original FNF launcher icon
+      - name: Generate and validate native launcher icon resources
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y imagemagick
-
-          ICON="svelte-frontend/public/favicon.png"
-          RES="svelte-frontend/android/app/src/main/res"
-          MANIFEST="svelte-frontend/android/app/src/main/AndroidManifest.xml"
-          test -s "$ICON"
-          test -s "$MANIFEST"
-
-          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
-
-          # Keep the original favicon artwork and its own colors. Only scale it
-          # to Android's launcher sizes; do not replace it with a generated logo.
-          convert "$ICON" -resize 300x300 -gravity center -background none -extent 500x500 "$RES/drawable-nodpi/ic_launcher_foreground.png"
-
-          for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-            density="${spec%%:*}"
-            size="${spec##*:}"
-            mkdir -p "$RES/mipmap-$density"
-            convert "$ICON" -resize "${size}x${size}" -gravity center -background '#151923' -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
-            cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
-          done
-
-          cat > "$RES/values/fnf_launcher.xml" <<'EOF'
-          <resources>
-            <color name="fnf_launcher_background">#151923</color>
-          </resources>
-          EOF
-
-          # The themed icon keeps the favicon's silhouette; Android applies
-          # the user's wallpaper tint instead of requiring Material You support.
-          convert "$RES/drawable-nodpi/ic_launcher_foreground.png" -alpha extract -threshold 1% -fill white -colorize 100 "$RES/drawable-nodpi/ic_launcher_monochrome.png"
-
-          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@color/fnf_launcher_background" />
-            <foreground android:drawable="@drawable/ic_launcher_foreground" />
-            <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
-          </adaptive-icon>
-          EOF
-          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-
-          # Explicitly point the installed application at the generated icons.
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          manifest = Path("svelte-frontend/android/app/src/main/AndroidManifest.xml")
-          source = manifest.read_text()
-          source, count = re.subn(
-              r'(<application\b[^>]*?)>',
-              lambda match: re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"', '', match.group(1))
-                  + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">',
-              source,
-              count=1,
-              flags=re.DOTALL,
-          )
-          if count != 1:
-              raise SystemExit("Could not find the Android application element in the manifest.")
-          manifest.write_text(source)
-          if '@mipmap/ic_launcher' not in source:
-              raise SystemExit("Launcher icon reference was not applied.")
-          PY
-
-          test -s "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          test -s "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
-          echo "Original FNF favicon configured as the native Android launcher icon."
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 svelte-frontend/android-native/generate_launcher_icons.py svelte-frontend
 
       - name: Decode Android signing key
         env:
@@ -238,6 +173,12 @@ jobs:
           PY
 
           ./gradlew --no-daemon assembleRelease
+
+      - name: Verify launcher icon inside the compiled APK
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 svelte-frontend/android-native/verify_apk_icons.py \
+            svelte-frontend/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Prepare versioned APK artifact
         run: |

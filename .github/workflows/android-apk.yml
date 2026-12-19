@@ -18,12 +18,16 @@ concurrency:
 
 jobs:
   build:
-    name: Build release ZIP
+    name: Build signed release APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Read app version
+        id: app-version
+        run: echo "version=$(node -p \"require('./svelte-frontend/package.json').version\")" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -77,7 +81,7 @@ jobs:
         working-directory: svelte-frontend
         run: npx cap sync android
 
-      - name: Apply FNF adaptive and themed launcher icon
+      - name: Apply original FNF launcher icon
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -85,21 +89,21 @@ jobs:
 
           ICON="svelte-frontend/public/favicon.png"
           RES="svelte-frontend/android/app/src/main/res"
+          MANIFEST="svelte-frontend/android/app/src/main/AndroidManifest.xml"
           test -s "$ICON"
+          test -s "$MANIFEST"
 
           mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
 
-          # Match Heroic: remove only the connected outer white canvas.
-          convert "$ICON" -fuzz 12% -fill none -draw "color 0,0 floodfill" /tmp/fnf-transparent.png
-
-          # Standard adaptive icon foreground and legacy launcher sizes.
-          convert /tmp/fnf-transparent.png -resize 300x300 -gravity center -background none -extent 500x500 "$RES/drawable-nodpi/ic_launcher_foreground.png"
+          # Keep the original favicon artwork and its own colors. Only scale it
+          # to Android's launcher sizes; do not replace it with a generated logo.
+          convert "$ICON" -resize 300x300 -gravity center -background none -extent 500x500 "$RES/drawable-nodpi/ic_launcher_foreground.png"
 
           for spec in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
             density="${spec%%:*}"
             size="${spec##*:}"
             mkdir -p "$RES/mipmap-$density"
-            convert /tmp/fnf-transparent.png -resize "${size}x${size}" -gravity center -background '#151923' -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
+            convert "$ICON" -resize "${size}x${size}" -gravity center -background '#151923' -extent "${size}x${size}" "$RES/mipmap-$density/ic_launcher.png"
             cp "$RES/mipmap-$density/ic_launcher.png" "$RES/mipmap-$density/ic_launcher_round.png"
           done
 
@@ -109,16 +113,9 @@ jobs:
           </resources>
           EOF
 
-          # Android 13+ themed icons use this monochrome mask and tint it
-          # with the wallpaper/accent colors selected by the device owner.
-          SOURCE="$RES/drawable-nodpi/ic_launcher_foreground.png"
-          ALPHA="/tmp/fnf-monochrome-alpha.png"
-          LUMA="/tmp/fnf-monochrome-luma.png"
-          MASK="/tmp/fnf-monochrome-mask.png"
-          convert "$SOURCE" -alpha extract "$ALPHA"
-          convert "$SOURCE" -alpha off -colorspace gray -negate -level 0%,65% "$LUMA"
-          convert "$LUMA" "$ALPHA" -compose Multiply -composite "$MASK"
-          convert -size 500x500 xc:white "$MASK" -compose CopyOpacity -composite "$RES/drawable-nodpi/ic_launcher_monochrome.png"
+          # The themed icon keeps the favicon's silhouette; Android applies
+          # the user's wallpaper tint instead of requiring Material You support.
+          convert "$RES/drawable-nodpi/ic_launcher_foreground.png" -alpha extract -threshold 1% -fill white -colorize 100 "$RES/drawable-nodpi/ic_launcher_monochrome.png"
 
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -129,10 +126,32 @@ jobs:
           EOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
 
-          test -s "$RES/drawable-nodpi/ic_launcher_monochrome.png"
-          grep -q '<monochrome' "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          grep -q '<monochrome' "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-          echo "FNF adaptive icon and Android themed monochrome layer generated from favicon.png."
+          # Explicitly point the installed application at the generated icons.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("svelte-frontend/android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          source, count = re.subn(
+              r'(<application\b[^>]*?)>',
+              lambda match: re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"', '', match.group(1))
+                  + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">',
+              source,
+              count=1,
+              flags=re.DOTALL,
+          )
+          if count != 1:
+              raise SystemExit("Could not find the Android application element in the manifest.")
+          manifest.write_text(source)
+          if '@mipmap/ic_launcher' not in source:
+              raise SystemExit("Launcher icon reference was not applied.")
+          PY
+
+          test -s "$RES/mipmap-anydpi-v26/ic_launcher.xml"
+          test -s "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
+          echo "Original FNF favicon configured as the native Android launcher icon."
 
       - name: Decode Android signing key
         env:
@@ -218,19 +237,18 @@ jobs:
 
           ./gradlew --no-daemon assembleRelease
 
-      - name: Package release APK as ZIP
+      - name: Prepare versioned APK artifact
         run: |
           set -euo pipefail
+          VERSION="${{ steps.app-version.outputs.version }}"
           mkdir -p dist
-          cp svelte-frontend/android/app/build/outputs/apk/release/app-release.apk dist/FNF-Spritesheet-XML-Generator-release.apk
-          cd dist
-          zip -9 FNF-Spritesheet-XML-Generator-release.zip FNF-Spritesheet-XML-Generator-release.apk
-          test -s FNF-Spritesheet-XML-Generator-release.zip
+          cp svelte-frontend/android/app/build/outputs/apk/release/app-release.apk "dist/FNF-Spritesheet-XML-Generator-v${VERSION}.apk"
+          test -s "dist/FNF-Spritesheet-XML-Generator-v${VERSION}.apk"
 
-      - name: Upload release ZIP
+      - name: Upload versioned APK
         uses: actions/upload-artifact@v7
         with:
-          name: FNF-Spritesheet-XML-Generator-release
-          path: dist/FNF-Spritesheet-XML-Generator-release.zip
+          name: FNF-Spritesheet-XML-Generator-v${{ steps.app-version.outputs.version }}
+          path: dist/FNF-Spritesheet-XML-Generator-v${{ steps.app-version.outputs.version }}.apk
           if-no-files-found: error
           retention-days: 30

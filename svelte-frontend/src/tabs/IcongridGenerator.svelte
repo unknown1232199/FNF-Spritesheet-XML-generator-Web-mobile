@@ -52,7 +52,7 @@
                 loadingDlg.close();
         
                 let iconFilename = `icon-${charname !== undefined ? charname : 'character'}.png`;
-                saveFile(finalImageBytes, iconFilename);
+                await saveFile(finalImageBytes, iconFilename);
             }
             else
             {
@@ -75,7 +75,7 @@
                     const finalBytes = wasm.make_icongrid_legacy(icongridBytes, imgBytesArray);
                     displayImg.setAttribute('src', 'data:image/png;base64,' + base64EncArr(finalBytes));
                     loadingDlg.close();
-                    saveFile(finalBytes, 'iconGrid.png');
+                    await saveFile(finalBytes, 'iconGrid.png');
                 }
                 else
                 {
@@ -141,7 +141,13 @@
         border: 2px solid grey;
         margin: 2px;
         height: 60vh;
-        overflow: scroll;
+        overflow: auto;
+    }
+
+    #preview-div img {
+        display: block;
+        max-width: 100%;
+        height: auto;
     }
 
     #controls {
@@ -163,8 +169,22 @@
 
     @media screen and (max-width: 530px)
     {
+        .layout-normal,
         .layout-legacy {
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #controls {
+            gap: 4px;
+            padding: 6px;
+        }
+
+        #controls > * {
+            min-width: 0;
+        }
+
+        #legacy-mode-label {
+            min-height: 42px;
         }
     }
 

@@ -71,6 +71,21 @@
         border: 2px solid grey;
         margin: 2px;
         height: 60vh;
-        overflow-y: scroll;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        align-content: start;
+        justify-items: center;
+        gap: 6px;
+        padding: 6px;
+    }
+
+    @media (max-width: 600px) {
+        #sprite-frames {
+            height: 48vh;
+            grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+            gap: 4px;
+            padding: 4px;
+        }
     }
 </style>

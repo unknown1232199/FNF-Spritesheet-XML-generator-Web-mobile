@@ -1,4 +1,11 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { arrayBufferToBase64, base64EncArr } from './b64utils'
+
+interface DownloadsPlugin {
+    save(options: { fileName: string; mimeType: string; dataBase64: string }): Promise<{ uri: string }>;
+}
+
+const AndroidDownloads = registerPlugin<DownloadsPlugin>('Downloads');
 import type { SpriteFrameData } from './spriteframedata';
 import { get as getFromStore } from 'svelte/store';
 import { spritesheet_map } from './stores';
@@ -36,15 +43,38 @@ export function openFileDialog(onSelectFile: (e: Event)=>void, fileFilter: strin
  * @param {Uint8Array} content 
  * @param {string} name 
  */
-export function saveFile(content: Uint8Array, name: string):void
+export async function saveFile(content: Uint8Array, name: string): Promise<void>
 {
-    let contentBlob = new Blob([content]);
-    let objUrl = URL.createObjectURL(contentBlob);
+    const lowerName = name.toLowerCase();
+    const mimeType = lowerName.endsWith('.png')
+        ? 'image/png'
+        : lowerName.endsWith('.zip')
+            ? 'application/zip'
+            : 'application/octet-stream';
 
-    let aElem = document.createElement('a');
-    aElem.setAttribute('href', objUrl);
-    aElem.setAttribute('download', name);
-    aElem.click();
+    try {
+        if (Capacitor.isNativePlatform()) {
+            await AndroidDownloads.save({
+                fileName: name,
+                mimeType,
+                dataBase64: base64EncArr(content)
+            });
+            return;
+        }
+
+        const contentBlob = new Blob([content], { type: mimeType });
+        const objUrl = URL.createObjectURL(contentBlob);
+        const aElem = document.createElement('a');
+        aElem.href = objUrl;
+        aElem.download = name;
+        document.body.appendChild(aElem);
+        aElem.click();
+        aElem.remove();
+        window.setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+    } catch (error) {
+        console.error('Could not save export:', error);
+        alert('Could not save the file. Please try again.');
+    }
 }
 
 /**

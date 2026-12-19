@@ -325,9 +325,9 @@
     {
         deferTask(()=>{
             progTxt = 'Generating spritesheet and XML....';
-            deferTask(()=>{
+            deferTask(async ()=>{
                 const finalImage = growingpacker.make_packed_image();
-                saveFile(finalImage, charname + '.zip');
+                await saveFile(finalImage, charname + '.zip');
                 progDlg.close();
             });
         });
@@ -337,9 +337,9 @@
     {
         deferTask(()=>{
             progTxt = 'Zipping individual frames....';
-            deferTask(()=>{
+            deferTask(async ()=>{
                 const finalImage = growingpacker.make_img_sequence(imgSettings.uniqueFramesOnly);
-                saveFile(finalImage, charname + '.zip');
+                await saveFile(finalImage, charname + '.zip');
                 progDlg.close();
             });
         });

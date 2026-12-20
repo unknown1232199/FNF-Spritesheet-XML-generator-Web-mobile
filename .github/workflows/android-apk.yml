@@ -4,6 +4,7 @@ on:
   push:
     branches: [mobile, mobile-dev]
     paths:
+      - 'README.md'
       - 'svelte-frontend/**'
       - 'rust-img-lib/**'
       - '.github/workflows/android-apk.yml'

@@ -369,3 +369,142 @@ body.new-ui dialog > div {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* Mobile-first layout for the new interface. The classic interface is untouched. */
+@media screen and (max-width: 700px) {
+    body.new-ui main {
+        width: min(100% - 16px, 680px);
+        padding: 8px 0 calc(16px + env(safe-area-inset-bottom));
+    }
+
+    body.new-ui #title {
+        font-size: clamp(1.45rem, 6vw, 2rem);
+        line-height: 1.15;
+        margin: 8px 0 16px;
+        text-wrap: balance;
+    }
+
+    body.new-ui #character-name-control {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+        margin: 12px 0;
+    }
+
+    body.new-ui #character-name-control > label {
+        display: block;
+        width: 100%;
+        margin: 0;
+        line-height: 1.3;
+        transform: none;
+    }
+
+    body.new-ui #character-name-control > input {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    body.new-ui #dark-mode,
+    body.new-ui label[for="dark-mode"] {
+        max-width: 100%;
+    }
+
+    body.new-ui #app-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    body.new-ui #app-tabs button {
+        min-height: 48px;
+        padding: 8px 6px;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    body.new-ui #tab-container {
+        width: 100%;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    body.new-ui #sprite-frames {
+        grid-template-columns: repeat(auto-fill, minmax(min(128px, 42vw), 1fr));
+        height: 44dvh;
+        min-height: 180px;
+        max-height: 460px;
+        overscroll-behavior: contain;
+    }
+
+    body.new-ui #sprite-frames .frame-container {
+        width: min(120px, 100%);
+    }
+
+    body.new-ui #controls {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: auto;
+        margin: 8px 2px 2px;
+        padding: 6px;
+        gap: 6px;
+    }
+
+    body.new-ui #controls > * {
+        min-width: 0;
+        width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    body.new-ui #controls button {
+        min-height: 44px;
+        padding: 8px 6px;
+        line-height: 1.2;
+    }
+
+    body.new-ui #preview-div {
+        box-sizing: border-box;
+        width: calc(100% - 4px);
+        height: 44dvh;
+        min-height: 180px;
+        margin: 2px;
+        overflow: auto;
+    }
+
+    body.new-ui #preview-div img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    body.new-ui #controls.layout-normal,
+    body.new-ui #controls.layout-legacy {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.new-ui dialog {
+        inset: auto;
+        margin: auto;
+        padding: 12px;
+    }
+}
+
+@media screen and (max-width: 360px) {
+    body.new-ui #app-tabs button {
+        font-size: 0.88rem;
+    }
+
+    body.new-ui #controls {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.new-ui #sprite-frames {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

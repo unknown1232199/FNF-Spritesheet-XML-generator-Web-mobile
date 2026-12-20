@@ -4,7 +4,9 @@
     import { AnimationController } from "../animationcontroller";
     import { onMount } from "svelte";
     import { spriteframes } from '../stores';
-    import { Parser } from 'expr-eval';
+    import { Parser } from "expr-eval";
+    import { locale, t } from "../i18n";
+    $: tr = (key: string) => t(key, $locale);
 
     export let showView = false;
 
@@ -271,26 +273,26 @@
 </script>
 
 
-<Modal bind:showModal={showView} closeButtonMsg={"Save and Close"}>
+<Modal bind:showModal={showView} closeButtonMsg={$tr("saveAndClose")}>
     <div slot="header">
-        <h4>XML View</h4>
+        <h4>{$tr("xmlView")}</h4>
     </div>
     <div id="view-container">
         <div id="table-div">
             <table class="not-selectable" on:keydown={onKeyPressTable}>
                 <thead>
                     <th></th>
-                    <th>Prefix</th>
-                    <th>Width</th>
-                    <th>Height</th>
-                    <th>Frame X</th>
-                    <th>Frame Y</th>
-                    <th>Frame Width</th>
-                    <th>Frame Height</th>
-                    <th>New Image Width</th>
-                    <th>New Image Height</th>
-                    <th>flip X</th>
-                    <th>flip Y</th>
+                    <th>{$tr("prefix")}</th>
+                    <th>{$tr("width")}</th>
+                    <th>{$tr("height")}</th>
+                    <th>{$tr("frameX")}</th>
+                    <th>{$tr("frameY")}</th>
+                    <th>{$tr("frameWidth")}</th>
+                    <th>{$tr("frameHeight")}</th>
+                    <th>{$tr("newImageWidth")}</th>
+                    <th>{$tr("newImageHeight")}</th>
+                    <th>{$tr("flipX")}</th>
+                    <th>{$tr("flipY")}</th>
                 </thead>
 
                 <tbody>
@@ -322,9 +324,9 @@
                     <table class="not-selectable">
                         <thead>
                             <th></th>
-                            <th>Prefix</th>
-                            <th>Width</th>
-                            <th>Height</th>
+                            <th>{$tr("prefix")}</th>
+                            <th>{$tr("width")}</th>
+                            <th>{$tr("height")}</th>
                         </thead>
                         <tbody>
                             <tr>
@@ -337,8 +339,8 @@
                     </table>
                     <button disabled={$spriteframes.length < 1} on:click={async () => { _handleRowClick((currSelectedRow + 1) % $spriteframes.length); await drawFrameWithBox($spriteframes[currSelectedRow]); }}>Next &gt;</button>
                 </div>
-                <p>You have selected {selectedRows.length} frames</p>
-                <button disabled={selectedRows.length < 1} on:click={() => showGroupChangeModal = true}>Modify selection</button>
+                <p>{$tr("selectedFrames")} {selectedRows.length} {$tr("frames")}</p>
+                <button disabled={selectedRows.length < 1} on:click={() => showGroupChangeModal = true}>{$tr("modifySelection")}</button>
             </div>
             <div class="controls-horizontal">
                 <label class="xmlview-input" for="frame-x">
@@ -386,12 +388,12 @@
             </div>
         </div>
     </div>
-    <button class="modify-btn-large-screen" on:click={() => showGroupChangeModal = true}>Modify selected</button>
+    <button class="modify-btn-large-screen" on:click={() => showGroupChangeModal = true}>{$tr("modifySelected")}</button>
 </Modal>
 
 <Modal bind:showModal={showGroupChangeModal}>
     <div>
-        <h3>Modify Selection</h3>
+        <h3>{$tr("modifySelection")}</h3>
         <div class="controls-horizontal">
             <label class="xmlview-input" for="mod-frame-x">
                 Frame X
@@ -426,10 +428,10 @@
                 <input bind:this={modificationControls.flipY} type="text" name="mod-flip-y" id="mod-flip-y">
             </label>
         </div>
-        <button on:click={applyModification}>Modify</button>
-        <p>Note: You can enter a number or an expression like <strong><code>value + 3</code></strong></p>
-        <p>Expressions will be applied on the current value of each cell (by substituting '<code>value</code>')</p>
-        <p>You can flip boolean values by using the expression: '<code><i>not</i> value</code>' (and the only values allowed are <code>true</code> and <code>false</code> )</p>
+        <button on:click={applyModification}>{$tr("modify")}</button>
+        <p>{$tr("noteExpression")} <strong><code>value + 3</code></strong></p>
+        <p>{$tr("expressionCurrent")} '<code>value</code>')</p>
+        <p>{$tr("expressionBoolean")} '<code><i>not</i> value</code>' (and the only values allowed are <code>true</code> and <code>false</code> )</p>
     </div>
 </Modal>
 

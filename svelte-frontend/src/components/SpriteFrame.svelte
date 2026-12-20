@@ -3,6 +3,8 @@
     import type { SpriteFrameData } from '../spriteframedata';
     import { AnimationController } from '../animationcontroller';
     import { spriteframes, spritesheet_map } from '../stores';
+    import { locale, t } from '../i18n';
+    $: tr = (key: string) => t(key, $locale);
     let frameCanvas: HTMLCanvasElement;
     let frameDiv: HTMLDivElement;
     export let frameInfo: SpriteFrameData;
@@ -143,13 +145,13 @@
     <input type="checkbox" name="selected-chkbox" id="selected-chkbox" checked={frameInfo.selected} />
     <canvas style="display: {(showImage) ? 'block' : 'none'};" width="{spriteframesize}px" height="{spriteframesize}px" bind:this={frameCanvas}>
         Rendering Error!
-        Please use a browser that supports canvas rendering! (like Chrome or Firefox)
+        {$tr("canvasError")}
     </canvas>
     {#if !showImage}
         <div style="width: {spriteframesize}; height: {spriteframesize}px;"></div>
     {/if}
     <p>  {frameInfo.animationPrefix}  </p>
-    <button on:click|stopPropagation={()=>{ onDelete(frameInfo) }}>Delete</button>
+    <button on:click|stopPropagation={()=>{ onDelete(frameInfo) }}>{$tr("delete")}</button>
 </div>
 
 <style>

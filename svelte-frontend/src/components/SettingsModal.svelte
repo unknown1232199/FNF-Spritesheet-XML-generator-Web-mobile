@@ -1,5 +1,7 @@
 <script lang="ts">
     import Modal from "./Modal.svelte";
+    import { locale, t } from "../i18n";
+    $: tr = (key: string) => t(key, $locale);
 
     export let showView = false;
 
@@ -15,66 +17,74 @@
 </script>
 
 <Modal bind:showModal={showView}>
-    <h2 slot="header">Settings</h2>
+    <h2 slot="header">{$tr("settings")}</h2>
+    <fieldset class="language-setting">
+        <legend>{$tr("language")}</legend>
+        <select aria-label={$tr("language")} value={$locale} on:change={(event) => locale.set((event.currentTarget as HTMLSelectElement).value as "en" | "es" | "id")}>
+            <option value="en">{$tr("languageEnglish")}</option>
+            <option value="es">{$tr("languageSpanish")}</option>
+            <option value="id">{$tr("languageIndonesian")}</option>
+        </select>
+    </fieldset>
     <div id="modal-content">
         <fieldset>
-            <legend>
-                Image
-            </legend>
+            <legend>{$tr("image")}</legend>
             <label for="padding">
-                Image Padding
+                {$tr("imagePadding")}
                 <input type="number" name="padding" id="padding" bind:value={settings.padding} min="0" max="20" />
             </label>
             <label for="clip-to-bb">
                 <input type="checkbox" name="clip-to-bb" id="clip-to-bb" bind:checked={settings.clipToBoundingBox} />
-                Clip to Bounding Box
+                {$tr("clipToBoundingBox")}
             </label>
         </fieldset>
         <br />
         <fieldset>
             <legend>
-                Animation Name Prefixing
+                {$tr("animationPrefixing")}
             </legend>
             <label for="prefix-type-character-name">
                 <input type="radio" name="prefix-type" id="prefix-type-character-name" value="character-name" bind:group={settings.prefixType}>
-                Use character name as prefix
+                {$tr("useCharacterName")}
             </label>
             <label for="prefix-type-custom-prefix">
                 <input type="radio" name="prefix-type" id="prefix-type-custom-prefix" value="custom-prefix" bind:group={settings.prefixType}>
-                Use custom name as prefix
+                {$tr("useCustomName")}
             </label>
-            <label for="custom-prefix">Custom Prefix</label>
+            <label for="custom-prefix">{$tr("customPrefix")}</label>
             <input type="text" id="custom-prefix" bind:value={settings.customPrefix} disabled={settings.prefixType !== 'custom-prefix'}>
             <label for="prefix-type-no-prefix">
                 <input type="radio" name="prefix-type" id="prefix-type-no-prefix" value="no-prefix" bind:group={settings.prefixType}>
-                Do not use a prefix
+                {$tr("noPrefix")}
             </label>
     
             <br>
             <label for="use-prefix-on-existing-xmls">
                 <input bind:checked={settings.usePrefixOnXMLFrames} type="checkbox" name="use-prefix-on-existing-xmls" id="use-prefix-on-existing-xmls">
-                Use Prefix even if frame is imported from existing Spritesheet
+                {$tr("prefixExistingXml")}
             </label>
             <br>
             <label for="n-trim-chars-xml">
                 <input type="number" name="n-trim-chars-xml" id="n-trim-chars-xml" min="-1" max="10" bind:value={settings.xmlAnimPrefixTrimChars}>
-                Number of digits to trim from the end while importing existing spritesheets
+                {$tr("trimDigits")}
             </label>
         </fieldset>
         <br />
         <fieldset>
             <legend>
-                Image Sequence Generation
+                {$tr("imageSequence")}
             </legend>
             <label for="img-seq-gen">
                 <input bind:checked={settings.uniqueFramesOnly} type="checkbox" name="img-seq-gen" id="img-seq-gen">
-                Only export Unique Frames when exporting as Image Sequence
+                {$tr("uniqueFrames")}
             </label>
         </fieldset>
     </div>
 </Modal>
 
 <style>
+    .language-setting select { width: 100%; min-height: 2.5rem; margin-top: 0.35rem; }
+
     #modal-content {
         width: 60vw;
     }

@@ -1,5 +1,7 @@
 <script lang="ts">
     import { openFileDialog, saveFile } from '../utils'
+    import { locale, t } from '../i18n';
+    $: tr = (key: string) => t(key, $locale);
     import { arrayBufferToBase64, base64EncArr } from '../b64utils';
     import { onDestroy } from 'svelte';
     import type { Wasm_T } from '../global';
@@ -56,7 +58,7 @@
             }
             else
             {
-                alert("No icons selected! Please select some icons");
+                alert(tr("noIcons"));
             }
         }
         else
@@ -79,7 +81,7 @@
                 }
                 else
                 {
-                    alert("No Icongrid selected! Please select an icongrid");
+                    alert(tr("noIcongrid"));
                 }
             }
             else
@@ -114,7 +116,7 @@
 </script>
 
 <dialog bind:this={loadingDlg}>
-    <p>Creating Icongrid....</p>
+    <p>{$tr("creatingIcongrid")}</p>
 </dialog>
 
 <div id="preview-div">
@@ -124,16 +126,16 @@
 <div bind:this={controlsDiv} id="controls" class="layout-normal layout-legacy">
     <label for="legacy-mode" id="legacy-mode-label">
         <input type="checkbox" bind:checked={isLegacy} name="legacy-mode" id="legacy-mode" />
-        Legacy Mode
+        {$tr("legacyMode")}
     </label>
-    <p>Number of icons selected: {selectedFiles.length}</p>
-    <button on:click={clearFiles}>Clear Icons</button>
+    <p>{$tr("iconsSelected")} {selectedFiles.length}</p>
+    <button on:click={clearFiles}>{$tr("clearIcons")}</button>
     {#if isLegacy}
-        <button id="add-icongrid" on:click={(_) => openFileDialog(onIcongridAdd, 'image/png', false) }>Add Icongrid</button>
-        <button id="clear-icongrid" on:click={()=>{ curIcongrid = null; }}>Clear Icongrid</button>
+        <button id="add-icongrid" on:click={(_) => openFileDialog(onIcongridAdd, 'image/png', false) }>{$tr("addIcongrid")}</button>
+        <button id="clear-icongrid" on:click={()=>{ curIcongrid = null; }}>{$tr("clearIcongrid")}</button>
     {/if}
-    <button id="add-icons" on:click={(_)=>openFileDialog(onFileSelection, 'image/png')}>Add Icons</button>
-    <button id="generate-grid" on:click={makeIcongrid}>Generate Icongrid</button>
+    <button id="add-icons" on:click={(_)=>openFileDialog(onFileSelection, 'image/png')}>{$tr("addIcons")}</button>
+    <button id="generate-grid" on:click={makeIcongrid}>{$tr("generateIcongrid")}</button>
 </div>
 
 <style>

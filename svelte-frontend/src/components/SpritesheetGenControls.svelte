@@ -1,5 +1,7 @@
 <script lang="ts">
     import Modal from '../components/Modal.svelte';
+    import { locale, t } from '../i18n';
+    $: tr = (key: string) => t(key, $locale);
     import { deferTask, getImageDimensions, hashImage, isValidFilename, openFileDialog, removeNumericSuffix, saveFile, uidgen } from '../utils'
     import AnimationView from './AnimationView.svelte';
     import XmlTableView from './XMLTableView.svelte';
@@ -52,13 +54,13 @@
         if(curSpritesheet == null)
         {
             // TODO: Replace alerts with a message box or something
-            alert('Please select a spritesheet');
+            alert(tr("pleaseSelectSpritesheet"));
             return true;
         }
         if(curXML == null)
         {
             // TODO: Replace alerts with a message box or something
-            alert('Please select an XML');
+            alert(tr("pleaseSelectXml"));
             return true;
         }
 
@@ -216,7 +218,7 @@
     }
 
     let genPercent = 0;
-    let progTxt = 'Adding images: 0%';
+    let progTxt = tr("addingImages") + ": 0%";
     let progDlg: HTMLDialogElement = null;
     async function addImagesToPacker(postAdd: (gp: GrowingPacker) => void)
     {
@@ -229,10 +231,10 @@
 
         if($spriteframes.length <= 0)
         {
-            alert('Please add some images/spritesheets!');
+            alert(tr("addImages"));
             return;
         }
-        progTxt = 'Adding images: 0%';
+        progTxt = tr("addingImages") + ": 0%";
         genPercent = 0;
         progDlg.showModal();
         const { GrowingPacker } = wasm;
@@ -250,7 +252,7 @@
                 growingpacker.add_image_to_store(key, base64DecToArr(data, null));
                 curStepNumber++;
                 genPercent = curStepNumber/n_steps;
-                progTxt = `Adding images: ${Math.round(genPercent * 100)}%`;
+                progTxt = `${tr("addingImages")}: ${Math.round(genPercent * 100)}%`;
             }
         });
         deferTask(async ()=>{
@@ -314,7 +316,7 @@
                 }
                 curStepNumber++;
                 genPercent = curStepNumber/n_steps;
-                progTxt = `Adding images: ${Math.round(genPercent * 100)}%`;
+                progTxt = `${tr("addingImages")}: ${Math.round(genPercent * 100)}%`;
             }
 
             postAdd(growingpacker);
@@ -324,7 +326,7 @@
     async function generateSpritesheetXML(growingpacker: GrowingPacker)
     {
         deferTask(()=>{
-            progTxt = 'Generating spritesheet and XML....';
+            progTxt = tr("generatingSpritesheet");
             deferTask(async ()=>{
                 const finalImage = growingpacker.make_packed_image();
                 await saveFile(finalImage, charname + '.zip');
@@ -336,7 +338,7 @@
     async function generateImageSequence(growingpacker: GrowingPacker)
     {
         deferTask(()=>{
-            progTxt = 'Zipping individual frames....';
+            progTxt = tr("zippingFrames");
             deferTask(async ()=>{
                 const finalImage = growingpacker.make_img_sequence(imgSettings.uniqueFramesOnly);
                 await saveFile(finalImage, charname + '.zip');
@@ -363,22 +365,22 @@
 </dialog>
 
 <Modal bind:showModal={spritesheetXMLModalShown}>
-    <p slot="header">Select Spritesheet or XML file</p>
-    <button on:click={()=>{ openFileDialog(onSpritesheetAdd, 'image/png', false) }}>Spritesheet (.png)</button>
-    <button on:click={()=>{ openFileDialog(onXMLAdd, 'text/xml', false) }}>XML File (.xml)</button>
-    <p>Spritesheet selected: {(curSpritesheet !== null) ? curSpritesheet.name : ''}</p>
-    <p>XML selected: {(curXML !== null) ? curXML.name : ''}</p>
+    <p slot="header">{$tr("selectSpritesheetOrXml")}</p>
+    <button on:click={()=>{ openFileDialog(onSpritesheetAdd, 'image/png', false) }}>{$tr("spritesheetPng")}</button>
+    <button on:click={()=>{ openFileDialog(onXMLAdd, 'text/xml', false) }}>{$tr("xmlFile")}</button>
+    <p>{$tr("spritesheetSelected")} {(curSpritesheet !== null) ? curSpritesheet.name : ''}</p>
+    <p>{$tr("xmlSelected")} {(curXML !== null) ? curXML.name : ''}</p>
     <button slot="accept-btn" on:click={async (e)=>{
         let keepModal = await addSpritesheetAndXML(e, curSpritesheet, curXML);
         if(!keepModal)
             spritesheetXMLModalShown=false;
-    }}>Add Spritesheet and XML</button>
+    }}>{$tr("addSpritesheetXml")}</button>
 </Modal>
 
 <Modal bind:showModal={animationPrefixModalShown}>
-    <p slot="header">Enter animation prefix</p>
+    <p slot="header">{$tr("enterAnimationPrefix")}</p>
     <input bind:this={animPrefixInput} type="text" name="anim-prefix" id="anim-prefix" value="name"/>
-    <button slot="accept-btn" on:click={()=>{ setAnimationPrefix(animPrefixInput.value); animationPrefixModalShown=false }}>Set animation prefix</button>
+    <button slot="accept-btn" on:click={()=>{ setAnimationPrefix(animPrefixInput.value); animationPrefixModalShown=false }}>{$tr("setPrefix")}</button>
 </Modal>
 
 <SettingsModal bind:showView={settingsModalShown} bind:settings={imgSettings} />
@@ -386,26 +388,26 @@
 <XmlTableView bind:showView={xmlViewShown} />
 
 <div id="controls">
-    <button on:click={()=>{ settingsModalShown = true; }}>Settings</button>
-    <DropUpMenu buttonText="View">
-        <button on:click|stopPropagation={()=>{ xmlViewShown = true; }}>View XML structure</button>
-        <button on:click|stopPropagation={()=>{ animationViewShown = true; }}>View Animation</button>
+    <button on:click={()=>{ settingsModalShown = true; }}>{$tr("settings")}</button>
+    <DropUpMenu buttonText={$tr("view")}>
+        <button on:click|stopPropagation={()=>{ xmlViewShown = true; }}>{$tr("viewXml")}</button>
+        <button on:click|stopPropagation={()=>{ animationViewShown = true; }}>{$tr("viewAnimation")}</button>
     </DropUpMenu>
     <label for="select-all">
         <input bind:this={selectAllCheckbox} type="checkbox" name="select-all" id="select-all" on:change={()=>{ onSelectAll(selectAllCheckbox.checked) }} />
-        Select all
+        {$tr("selectAll")}
     </label>
-    <DropUpMenu buttonText="Selection">
-        <button on:click|stopPropagation={()=>{ animationPrefixModalShown = true; }}>Set animation prefix</button>
-        <button on:click|stopPropagation={deleteSelection}>Delete Selection</button>
-        <button on:click|stopPropagation={cloneSelection}>Clone Selection</button>
-        <button disabled={$spriteframes.length <= 0} on:click|stopPropagation={activateSelectRange}>Toggle Select on Range</button>
+    <DropUpMenu buttonText={$tr("selection")}>
+        <button on:click|stopPropagation={()=>{ animationPrefixModalShown = true; }}>{$tr("setPrefix")}</button>
+        <button on:click|stopPropagation={deleteSelection}>{$tr("deleteSelection")}</button>
+        <button on:click|stopPropagation={cloneSelection}>{$tr("cloneSelection")}</button>
+        <button disabled={$spriteframes.length <= 0} on:click|stopPropagation={activateSelectRange}>{$tr("toggleRange")}</button>
     </DropUpMenu>
-    <button on:click={()=>{ openFileDialog(onPNGAdd, 'image/png', true) }}>Add PNGs</button>
-    <button on:click={()=>{ spritesheetXMLModalShown = true }}>Add Spritesheet</button>
-    <DropUpMenu buttonText="Generate">
-        <button on:click={()=>{ addImagesToPacker(generateSpritesheetXML).then(()=>{}) }}>Generate XML</button>
-        <button on:click={()=>{ addImagesToPacker(generateImageSequence).then(()=>{}) }}>Generate PNG sequence</button>
+    <button on:click={()=>{ openFileDialog(onPNGAdd, 'image/png', true) }}>{$tr("addPngs")}</button>
+    <button on:click={()=>{ spritesheetXMLModalShown = true }}>{$tr("addSpritesheet")}</button>
+    <DropUpMenu buttonText={$tr("generate")}>
+        <button on:click={()=>{ addImagesToPacker(generateSpritesheetXML).then(()=>{}) }}>{$tr("generateXml")}</button>
+        <button on:click={()=>{ addImagesToPacker(generateImageSequence).then(()=>{}) }}>{$tr("generatePngSequence")}</button>
     </DropUpMenu>
 </div>
 

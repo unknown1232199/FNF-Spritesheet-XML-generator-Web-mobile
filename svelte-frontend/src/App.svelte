@@ -1,5 +1,7 @@
 <script lang="ts">
     import AppTab from "./components/AppTab.svelte";
+    import { locale, t } from "./i18n";
+    $: tr = (key: string) => t(key, $locale);
     import IcongridGenerator from "./tabs/IcongridGenerator.svelte";
     import SpritesheetGenerator from "./tabs/SpritesheetGenerator.svelte";
 	import type { Wasm_T } from './global';
@@ -13,23 +15,23 @@
 </script>
 
 <main>
-	<h1 id="title">FNF Spritesheet and XML Generator Web (experimental version)</h1>
+	<h1 id="title">FNF Spritesheet &amp; XML Generator</h1>
 
 	<label for="dark-mode">
 		<input type="checkbox" name="dark-mode" id="dark-mode" checked on:change={() => { document.body.classList.toggle('light-mode') }}>
-		Dark Mode
+		{$tr("darkMode")}
 	</label>
 	
 	<div id="character-name-control">
 		<label for="char-name">
-			Character Name:
+			{$tr("characterName")}
 		</label>
 		<input type="text" name="char-name" id="char-name" bind:value={characterName} />
 	</div>
 
 	<div id="app-tabs">
-		<AppTab id="spsh" bind:curChoice={curChoice} text="Spritesheet Generation" />
-		<AppTab id="icongrid" bind:curChoice={curChoice} text="Icongrid Generation" />
+		<AppTab id="spsh" bind:curChoice={curChoice} text={$tr("spritesheetGeneration")} />
+		<AppTab id="icongrid" bind:curChoice={curChoice} text={$tr("icongridGeneration")} />
 	</div>
 
 	<div id="tab-container">

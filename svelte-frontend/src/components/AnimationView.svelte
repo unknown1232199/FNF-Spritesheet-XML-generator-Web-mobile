@@ -1,5 +1,7 @@
 <script lang="ts">
     import Modal from "./Modal.svelte";
+    import { locale, t } from "../i18n";
+    $: tr = (key: string) => t(key, $locale);
     import { AnimationController } from '../animationcontroller';
     import { onMount } from "svelte";
     import type { SpriteFrameData } from "../spriteframedata";
@@ -79,14 +81,14 @@
 </script>
 
 <Modal bind:showModal={showView}>
-    <h4 slot="header">View Animation</h4>
+    <h4 slot="header">{$tr("viewAnimation")}</h4>
     <div class="anim-view-container">
         <select on:change={()=> {animController.stopAnimation(); animController = animController}} name="anim-prefix" id="anim-prefix" bind:value={selectedOption}>
             {#each prefixArray as prefix (prefix)}
                 <option value="{prefix}">{prefix}</option>
             {/each}
         </select>
-        <button on:click={playAnimation}>{ (animController?.isPlaying) ? 'Stop' : 'Play' } Animation</button>
+        <button on:click={playAnimation}>{$tr(animController?.isPlaying ? "stop" : "play")} {$tr("animation")}</button>
         {#if animController}
             <label for="fps">
                 <input type="number" name="fps" id="fps" min="1" max="120" bind:value={animController.fps} />
@@ -94,7 +96,7 @@
             </label>
             <label for="fps">
                 <input type="number" name="anim-scale" id="anim-scale" min="0.01" max="4" bind:value={animController.animationScale} step="0.01" />
-                Animation Scale
+                {$tr("animationScale")}
             </label>
         {/if}
     </div>

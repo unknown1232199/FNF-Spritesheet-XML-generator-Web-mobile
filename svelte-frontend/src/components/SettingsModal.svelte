@@ -15,6 +15,12 @@
         }
     }
 
+    function handleNewUiChange(event: Event) {
+        const target = event.currentTarget;
+        if (!(target instanceof HTMLInputElement)) return;
+        newUiEnabled.set(target.checked);
+    }
+
     export let showView = false;
 
     export let settings = {
@@ -33,7 +39,7 @@
     <fieldset class="ui-setting">
         <legend>{tr("interface")}</legend>
         <label for="new-ui-enabled">
-            <input type="checkbox" id="new-ui-enabled" checked={$newUiEnabled} on:change={(event) => newUiEnabled.set((event.currentTarget as HTMLInputElement).checked)} />
+            <input type="checkbox" id="new-ui-enabled" checked={$newUiEnabled} on:change={handleNewUiChange} />
             {tr("newUi")}
         </label>
         <p>{tr("newUiDescription")}</p>

@@ -9,7 +9,7 @@ export const es: Record<string, string> = {
   image: 'Imagen',
   packingAlgorithm: 'Algoritmo de empaquetado',
   packingOriginal: 'Original (heredado)',
-  packingNew: 'Nuevo (distribución optimizada)',
+  packingNew: 'MaxRects (mejor ajuste de lado corto)',
   optimizePngAlwaysOn: 'Optimizar PNG (siempre activado, sin pérdida)',
   imagePadding: 'Separación entre sprites',
   clipToBoundingBox: 'Recortar al cuadro delimitador',

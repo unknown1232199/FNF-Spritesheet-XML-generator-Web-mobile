@@ -81,14 +81,14 @@
 </script>
 
 <Modal bind:showModal={showView}>
-    <h4 slot="header">{$tr("viewAnimation")}</h4>
+    <h4 slot="header">{tr("viewAnimation")}</h4>
     <div class="anim-view-container">
         <select on:change={()=> {animController.stopAnimation(); animController = animController}} name="anim-prefix" id="anim-prefix" bind:value={selectedOption}>
             {#each prefixArray as prefix (prefix)}
                 <option value="{prefix}">{prefix}</option>
             {/each}
         </select>
-        <button on:click={playAnimation}>{$tr(animController?.isPlaying ? "stop" : "play")} {$tr("animation")}</button>
+        <button on:click={playAnimation}>{tr(animController?.isPlaying ? "stop" : "play")} {tr("animation")}</button>
         {#if animController}
             <label for="fps">
                 <input type="number" name="fps" id="fps" min="1" max="120" bind:value={animController.fps} />
@@ -96,7 +96,7 @@
             </label>
             <label for="fps">
                 <input type="number" name="anim-scale" id="anim-scale" min="0.01" max="4" bind:value={animController.animationScale} step="0.01" />
-                {$tr("animationScale")}
+                {tr("animationScale")}
             </label>
         {/if}
     </div>

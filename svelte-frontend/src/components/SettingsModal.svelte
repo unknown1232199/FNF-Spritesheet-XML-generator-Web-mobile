@@ -27,66 +27,66 @@
 </script>
 
 <Modal bind:showModal={showView}>
-    <h2 slot="header">{$tr("settings")}</h2>
+    <h2 slot="header">{tr("settings")}</h2>
     <fieldset class="language-setting">
-        <legend>{$tr("language")}</legend>
-        <select aria-label={$tr("language")} value={$locale} on:change={handleLanguageChange}>
-            <option value="en">{$tr("languageEnglish")}</option>
-            <option value="es">{$tr("languageSpanish")}</option>
-            <option value="id">{$tr("languageIndonesian")}</option>
+        <legend>{tr("language")}</legend>
+        <select aria-label={tr("language")} value={$locale} on:change={handleLanguageChange}>
+            <option value="en">{tr("languageEnglish")}</option>
+            <option value="es">{tr("languageSpanish")}</option>
+            <option value="id">{tr("languageIndonesian")}</option>
         </select>
     </fieldset>
     <div id="modal-content">
         <fieldset>
-            <legend>{$tr("image")}</legend>
+            <legend>{tr("image")}</legend>
             <label for="padding">
-                {$tr("imagePadding")}
+                {tr("imagePadding")}
                 <input type="number" name="padding" id="padding" bind:value={settings.padding} min="0" max="20" />
             </label>
             <label for="clip-to-bb">
                 <input type="checkbox" name="clip-to-bb" id="clip-to-bb" bind:checked={settings.clipToBoundingBox} />
-                {$tr("clipToBoundingBox")}
+                {tr("clipToBoundingBox")}
             </label>
         </fieldset>
         <br />
         <fieldset>
             <legend>
-                {$tr("animationPrefixing")}
+                {tr("animationPrefixing")}
             </legend>
             <label for="prefix-type-character-name">
                 <input type="radio" name="prefix-type" id="prefix-type-character-name" value="character-name" bind:group={settings.prefixType}>
-                {$tr("useCharacterName")}
+                {tr("useCharacterName")}
             </label>
             <label for="prefix-type-custom-prefix">
                 <input type="radio" name="prefix-type" id="prefix-type-custom-prefix" value="custom-prefix" bind:group={settings.prefixType}>
-                {$tr("useCustomName")}
+                {tr("useCustomName")}
             </label>
-            <label for="custom-prefix">{$tr("customPrefix")}</label>
+            <label for="custom-prefix">{tr("customPrefix")}</label>
             <input type="text" id="custom-prefix" bind:value={settings.customPrefix} disabled={settings.prefixType !== 'custom-prefix'}>
             <label for="prefix-type-no-prefix">
                 <input type="radio" name="prefix-type" id="prefix-type-no-prefix" value="no-prefix" bind:group={settings.prefixType}>
-                {$tr("noPrefix")}
+                {tr("noPrefix")}
             </label>
     
             <br>
             <label for="use-prefix-on-existing-xmls">
                 <input bind:checked={settings.usePrefixOnXMLFrames} type="checkbox" name="use-prefix-on-existing-xmls" id="use-prefix-on-existing-xmls">
-                {$tr("prefixExistingXml")}
+                {tr("prefixExistingXml")}
             </label>
             <br>
             <label for="n-trim-chars-xml">
                 <input type="number" name="n-trim-chars-xml" id="n-trim-chars-xml" min="-1" max="10" bind:value={settings.xmlAnimPrefixTrimChars}>
-                {$tr("trimDigits")}
+                {tr("trimDigits")}
             </label>
         </fieldset>
         <br />
         <fieldset>
             <legend>
-                {$tr("imageSequence")}
+                {tr("imageSequence")}
             </legend>
             <label for="img-seq-gen">
                 <input bind:checked={settings.uniqueFramesOnly} type="checkbox" name="img-seq-gen" id="img-seq-gen">
-                {$tr("uniqueFrames")}
+                {tr("uniqueFrames")}
             </label>
         </fieldset>
     </div>

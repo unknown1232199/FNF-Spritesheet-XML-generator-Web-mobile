@@ -116,7 +116,7 @@
 </script>
 
 <dialog bind:this={loadingDlg}>
-    <p>{$tr("creatingIcongrid")}</p>
+    <p>{tr("creatingIcongrid")}</p>
 </dialog>
 
 <div id="preview-div">
@@ -126,16 +126,16 @@
 <div bind:this={controlsDiv} id="controls" class="layout-normal layout-legacy">
     <label for="legacy-mode" id="legacy-mode-label">
         <input type="checkbox" bind:checked={isLegacy} name="legacy-mode" id="legacy-mode" />
-        {$tr("legacyMode")}
+        {tr("legacyMode")}
     </label>
-    <p>{$tr("iconsSelected")} {selectedFiles.length}</p>
-    <button on:click={clearFiles}>{$tr("clearIcons")}</button>
+    <p>{tr("iconsSelected")} {selectedFiles.length}</p>
+    <button on:click={clearFiles}>{tr("clearIcons")}</button>
     {#if isLegacy}
-        <button id="add-icongrid" on:click={(_) => openFileDialog(onIcongridAdd, 'image/png', false) }>{$tr("addIcongrid")}</button>
-        <button id="clear-icongrid" on:click={()=>{ curIcongrid = null; }}>{$tr("clearIcongrid")}</button>
+        <button id="add-icongrid" on:click={(_) => openFileDialog(onIcongridAdd, 'image/png', false) }>{tr("addIcongrid")}</button>
+        <button id="clear-icongrid" on:click={()=>{ curIcongrid = null; }}>{tr("clearIcongrid")}</button>
     {/if}
-    <button id="add-icons" on:click={(_)=>openFileDialog(onFileSelection, 'image/png')}>{$tr("addIcons")}</button>
-    <button id="generate-grid" on:click={makeIcongrid}>{$tr("generateIcongrid")}</button>
+    <button id="add-icons" on:click={(_)=>openFileDialog(onFileSelection, 'image/png')}>{tr("addIcons")}</button>
+    <button id="generate-grid" on:click={makeIcongrid}>{tr("generateIcongrid")}</button>
 </div>
 
 <style>

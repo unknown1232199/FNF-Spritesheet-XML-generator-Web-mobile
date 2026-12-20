@@ -273,26 +273,26 @@
 </script>
 
 
-<Modal bind:showModal={showView} closeButtonMsg={$tr("saveAndClose")}>
+<Modal bind:showModal={showView} closeButtonMsg={tr("saveAndClose")}>
     <div slot="header">
-        <h4>{$tr("xmlView")}</h4>
+        <h4>{tr("xmlView")}</h4>
     </div>
     <div id="view-container">
         <div id="table-div">
             <table class="not-selectable" on:keydown={onKeyPressTable}>
                 <thead>
                     <th></th>
-                    <th>{$tr("prefix")}</th>
-                    <th>{$tr("width")}</th>
-                    <th>{$tr("height")}</th>
-                    <th>{$tr("frameX")}</th>
-                    <th>{$tr("frameY")}</th>
-                    <th>{$tr("frameWidth")}</th>
-                    <th>{$tr("frameHeight")}</th>
-                    <th>{$tr("newImageWidth")}</th>
-                    <th>{$tr("newImageHeight")}</th>
-                    <th>{$tr("flipX")}</th>
-                    <th>{$tr("flipY")}</th>
+                    <th>{tr("prefix")}</th>
+                    <th>{tr("width")}</th>
+                    <th>{tr("height")}</th>
+                    <th>{tr("frameX")}</th>
+                    <th>{tr("frameY")}</th>
+                    <th>{tr("frameWidth")}</th>
+                    <th>{tr("frameHeight")}</th>
+                    <th>{tr("newImageWidth")}</th>
+                    <th>{tr("newImageHeight")}</th>
+                    <th>{tr("flipX")}</th>
+                    <th>{tr("flipY")}</th>
                 </thead>
 
                 <tbody>
@@ -324,9 +324,9 @@
                     <table class="not-selectable">
                         <thead>
                             <th></th>
-                            <th>{$tr("prefix")}</th>
-                            <th>{$tr("width")}</th>
-                            <th>{$tr("height")}</th>
+                            <th>{tr("prefix")}</th>
+                            <th>{tr("width")}</th>
+                            <th>{tr("height")}</th>
                         </thead>
                         <tbody>
                             <tr>
@@ -339,8 +339,8 @@
                     </table>
                     <button disabled={$spriteframes.length < 1} on:click={async () => { _handleRowClick((currSelectedRow + 1) % $spriteframes.length); await drawFrameWithBox($spriteframes[currSelectedRow]); }}>Next &gt;</button>
                 </div>
-                <p>{$tr("selectedFrames")} {selectedRows.length} {$tr("frames")}</p>
-                <button disabled={selectedRows.length < 1} on:click={() => showGroupChangeModal = true}>{$tr("modifySelection")}</button>
+                <p>{tr("selectedFrames")} {selectedRows.length} {tr("frames")}</p>
+                <button disabled={selectedRows.length < 1} on:click={() => showGroupChangeModal = true}>{tr("modifySelection")}</button>
             </div>
             <div class="controls-horizontal">
                 <label class="xmlview-input" for="frame-x">
@@ -388,12 +388,12 @@
             </div>
         </div>
     </div>
-    <button class="modify-btn-large-screen" on:click={() => showGroupChangeModal = true}>{$tr("modifySelected")}</button>
+    <button class="modify-btn-large-screen" on:click={() => showGroupChangeModal = true}>{tr("modifySelected")}</button>
 </Modal>
 
 <Modal bind:showModal={showGroupChangeModal}>
     <div>
-        <h3>{$tr("modifySelection")}</h3>
+        <h3>{tr("modifySelection")}</h3>
         <div class="controls-horizontal">
             <label class="xmlview-input" for="mod-frame-x">
                 Frame X
@@ -428,10 +428,10 @@
                 <input bind:this={modificationControls.flipY} type="text" name="mod-flip-y" id="mod-flip-y">
             </label>
         </div>
-        <button on:click={applyModification}>{$tr("modify")}</button>
-        <p>{$tr("noteExpression")} <strong><code>value + 3</code></strong></p>
-        <p>{$tr("expressionCurrent")} '<code>value</code>')</p>
-        <p>{$tr("expressionBoolean")} '<code><i>not</i> value</code>' (and the only values allowed are <code>true</code> and <code>false</code> )</p>
+        <button on:click={applyModification}>{tr("modify")}</button>
+        <p>{tr("noteExpression")} <strong><code>value + 3</code></strong></p>
+        <p>{tr("expressionCurrent")} '<code>value</code>')</p>
+        <p>{tr("expressionBoolean")} '<code><i>not</i> value</code>' (and the only values allowed are <code>true</code> and <code>false</code> )</p>
     </div>
 </Modal>
 

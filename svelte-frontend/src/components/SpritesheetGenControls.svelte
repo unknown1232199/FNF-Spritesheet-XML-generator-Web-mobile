@@ -365,22 +365,22 @@
 </dialog>
 
 <Modal bind:showModal={spritesheetXMLModalShown}>
-    <p slot="header">{$tr("selectSpritesheetOrXml")}</p>
-    <button on:click={()=>{ openFileDialog(onSpritesheetAdd, 'image/png', false) }}>{$tr("spritesheetPng")}</button>
-    <button on:click={()=>{ openFileDialog(onXMLAdd, 'text/xml', false) }}>{$tr("xmlFile")}</button>
-    <p>{$tr("spritesheetSelected")} {(curSpritesheet !== null) ? curSpritesheet.name : ''}</p>
-    <p>{$tr("xmlSelected")} {(curXML !== null) ? curXML.name : ''}</p>
+    <p slot="header">{tr("selectSpritesheetOrXml")}</p>
+    <button on:click={()=>{ openFileDialog(onSpritesheetAdd, 'image/png', false) }}>{tr("spritesheetPng")}</button>
+    <button on:click={()=>{ openFileDialog(onXMLAdd, 'text/xml', false) }}>{tr("xmlFile")}</button>
+    <p>{tr("spritesheetSelected")} {(curSpritesheet !== null) ? curSpritesheet.name : ''}</p>
+    <p>{tr("xmlSelected")} {(curXML !== null) ? curXML.name : ''}</p>
     <button slot="accept-btn" on:click={async (e)=>{
         let keepModal = await addSpritesheetAndXML(e, curSpritesheet, curXML);
         if(!keepModal)
             spritesheetXMLModalShown=false;
-    }}>{$tr("addSpritesheetXml")}</button>
+    }}>{tr("addSpritesheetXml")}</button>
 </Modal>
 
 <Modal bind:showModal={animationPrefixModalShown}>
-    <p slot="header">{$tr("enterAnimationPrefix")}</p>
+    <p slot="header">{tr("enterAnimationPrefix")}</p>
     <input bind:this={animPrefixInput} type="text" name="anim-prefix" id="anim-prefix" value="name"/>
-    <button slot="accept-btn" on:click={()=>{ setAnimationPrefix(animPrefixInput.value); animationPrefixModalShown=false }}>{$tr("setPrefix")}</button>
+    <button slot="accept-btn" on:click={()=>{ setAnimationPrefix(animPrefixInput.value); animationPrefixModalShown=false }}>{tr("setPrefix")}</button>
 </Modal>
 
 <SettingsModal bind:showView={settingsModalShown} bind:settings={imgSettings} />
@@ -388,26 +388,26 @@
 <XmlTableView bind:showView={xmlViewShown} />
 
 <div id="controls">
-    <button on:click={()=>{ settingsModalShown = true; }}>{$tr("settings")}</button>
-    <DropUpMenu buttonText={$tr("view")}>
-        <button on:click|stopPropagation={()=>{ xmlViewShown = true; }}>{$tr("viewXml")}</button>
-        <button on:click|stopPropagation={()=>{ animationViewShown = true; }}>{$tr("viewAnimation")}</button>
+    <button on:click={()=>{ settingsModalShown = true; }}>{tr("settings")}</button>
+    <DropUpMenu buttonText={tr("view")}>
+        <button on:click|stopPropagation={()=>{ xmlViewShown = true; }}>{tr("viewXml")}</button>
+        <button on:click|stopPropagation={()=>{ animationViewShown = true; }}>{tr("viewAnimation")}</button>
     </DropUpMenu>
     <label for="select-all">
         <input bind:this={selectAllCheckbox} type="checkbox" name="select-all" id="select-all" on:change={()=>{ onSelectAll(selectAllCheckbox.checked) }} />
-        {$tr("selectAll")}
+        {tr("selectAll")}
     </label>
-    <DropUpMenu buttonText={$tr("selection")}>
-        <button on:click|stopPropagation={()=>{ animationPrefixModalShown = true; }}>{$tr("setPrefix")}</button>
-        <button on:click|stopPropagation={deleteSelection}>{$tr("deleteSelection")}</button>
-        <button on:click|stopPropagation={cloneSelection}>{$tr("cloneSelection")}</button>
-        <button disabled={$spriteframes.length <= 0} on:click|stopPropagation={activateSelectRange}>{$tr("toggleRange")}</button>
+    <DropUpMenu buttonText={tr("selection")}>
+        <button on:click|stopPropagation={()=>{ animationPrefixModalShown = true; }}>{tr("setPrefix")}</button>
+        <button on:click|stopPropagation={deleteSelection}>{tr("deleteSelection")}</button>
+        <button on:click|stopPropagation={cloneSelection}>{tr("cloneSelection")}</button>
+        <button disabled={$spriteframes.length <= 0} on:click|stopPropagation={activateSelectRange}>{tr("toggleRange")}</button>
     </DropUpMenu>
-    <button on:click={()=>{ openFileDialog(onPNGAdd, 'image/png', true) }}>{$tr("addPngs")}</button>
-    <button on:click={()=>{ spritesheetXMLModalShown = true }}>{$tr("addSpritesheet")}</button>
-    <DropUpMenu buttonText={$tr("generate")}>
-        <button on:click={()=>{ addImagesToPacker(generateSpritesheetXML).then(()=>{}) }}>{$tr("generateXml")}</button>
-        <button on:click={()=>{ addImagesToPacker(generateImageSequence).then(()=>{}) }}>{$tr("generatePngSequence")}</button>
+    <button on:click={()=>{ openFileDialog(onPNGAdd, 'image/png', true) }}>{tr("addPngs")}</button>
+    <button on:click={()=>{ spritesheetXMLModalShown = true }}>{tr("addSpritesheet")}</button>
+    <DropUpMenu buttonText={tr("generate")}>
+        <button on:click={()=>{ addImagesToPacker(generateSpritesheetXML).then(()=>{}) }}>{tr("generateXml")}</button>
+        <button on:click={()=>{ addImagesToPacker(generateImageSequence).then(()=>{}) }}>{tr("generatePngSequence")}</button>
     </DropUpMenu>
 </div>
 

@@ -145,13 +145,13 @@
     <input type="checkbox" name="selected-chkbox" id="selected-chkbox" checked={frameInfo.selected} />
     <canvas style="display: {(showImage) ? 'block' : 'none'};" width="{spriteframesize}px" height="{spriteframesize}px" bind:this={frameCanvas}>
         Rendering Error!
-        {$tr("canvasError")}
+        {tr("canvasError")}
     </canvas>
     {#if !showImage}
         <div style="width: {spriteframesize}; height: {spriteframesize}px;"></div>
     {/if}
     <p>  {frameInfo.animationPrefix}  </p>
-    <button on:click|stopPropagation={()=>{ onDelete(frameInfo) }}>{$tr("delete")}</button>
+    <button on:click|stopPropagation={()=>{ onDelete(frameInfo) }}>{tr("delete")}</button>
 </div>
 
 <style>

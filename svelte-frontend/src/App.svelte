@@ -19,19 +19,19 @@
 
 	<label for="dark-mode">
 		<input type="checkbox" name="dark-mode" id="dark-mode" checked on:change={() => { document.body.classList.toggle('light-mode') }}>
-		{$tr("darkMode")}
+		{tr("darkMode")}
 	</label>
 	
 	<div id="character-name-control">
 		<label for="char-name">
-			{$tr("characterName")}
+			{tr("characterName")}
 		</label>
 		<input type="text" name="char-name" id="char-name" bind:value={characterName} />
 	</div>
 
 	<div id="app-tabs">
-		<AppTab id="spsh" bind:curChoice={curChoice} text={$tr("spritesheetGeneration")} />
-		<AppTab id="icongrid" bind:curChoice={curChoice} text={$tr("icongridGeneration")} />
+		<AppTab id="spsh" bind:curChoice={curChoice} text={tr("spritesheetGeneration")} />
+		<AppTab id="icongrid" bind:curChoice={curChoice} text={tr("icongridGeneration")} />
 	</div>
 
 	<div id="tab-container">

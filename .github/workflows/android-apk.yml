@@ -59,7 +59,7 @@ jobs:
 
       - name: Cache wasm-pack installation
         id: wasm-pack-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cargo/bin/wasm-pack
           key: ${{ runner.os }}-wasm-pack-0.13.1
@@ -76,6 +76,10 @@ jobs:
           set -euo pipefail
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
           test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+
+      - name: Refresh frontend lockfile
+        working-directory: svelte-frontend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Install frontend dependencies
         working-directory: svelte-frontend

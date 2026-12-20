@@ -60,219 +60,87 @@ div {
     color: var(--text-color);
 }
 
-/* New interface theme. Remove the body class to restore the original appearance. */
-body.new-ui {
-    --background: #101722;
-    --surface: #182434;
-    --surface-raised: #213247;
-    --text-color: #edf4ff;
-    --text-color-2: #071522;
-    --button-disabled-text: #8291a4;
-    --border-color: #344b63;
-    --frame-border-color: #4e8fc7;
-    --secondary-button: #263b52;
-    --secondary-button-emphasized: #62b5e8;
-    --table-row-selected: #24445f;
-    --frame-hovered: #6eb9e8;
-    --frame-selected: #2c719d;
-    background:
-        radial-gradient(ellipse at 15% 0%, rgba(50, 115, 164, 0.18), transparent 42%),
-        var(--background);
-    color: var(--text-color);
-    color-scheme: dark;
-}
 
-body.new-ui div {
-    background-color: transparent;
-    color: inherit;
-}
-
+/* Mobile layout improvements that preserve the original visual identity. */
 body.new-ui main {
-    width: min(100% - 20px, 1100px);
+    box-sizing: border-box;
+    width: min(100% - 16px, 1100px);
     margin: 0 auto;
-    padding: 14px 0 20px;
+    padding: 8px 0 16px;
 }
 
 body.new-ui #title {
-    margin: 8px 0 22px;
-    font-size: clamp(1.35rem, 4vw, 2rem);
-    letter-spacing: -0.035em;
+    margin: 8px 0 16px;
 }
 
 body.new-ui #character-name-control {
-    grid-template-columns: minmax(105px, 0.32fr) minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
+    gap: 8px;
     align-items: center;
-    padding: 14px;
-    margin: 14px 0;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: var(--surface);
 }
 
 body.new-ui #app-tabs {
-    gap: 8px;
-    height: auto;
-    margin: 14px 0 10px;
-}
-
-body.new-ui button {
-    min-height: 42px;
-    padding: 9px 13px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--secondary-button);
-    color: var(--text-color);
-    font: inherit;
-    font-weight: 600;
-    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
-}
-
-body.new-ui button:enabled:active {
-    color: var(--text-color);
-    transform: scale(0.98);
-}
-
-body.new-ui #app-tabs button.selected {
-    border-color: #78c9f4;
-    background: var(--secondary-button-emphasized);
-    color: #071522;
-}
-
-body.new-ui input:not([type="checkbox"]):not([type="radio"]),
-body.new-ui select,
-body.new-ui textarea {
-    min-height: 40px;
-    padding: 8px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 9px;
-    background: #111d2b;
-    color: var(--text-color);
-    font: inherit;
-    max-width: 100%;
-}
-
-body.new-ui input[type="checkbox"],
-body.new-ui input[type="radio"] {
-    accent-color: #62b5e8;
-}
-
-body.new-ui fieldset {
-    min-width: 0;
-    margin: 10px 0;
-    padding: 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--surface);
-}
-
-body.new-ui legend {
-    padding: 0 6px;
-    color: #91d5fa;
-    font-weight: 700;
+    gap: 6px;
+    margin: 12px 0 8px;
 }
 
 body.new-ui #tab-container {
-    overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: rgba(18, 30, 44, 0.78);
-}
-
-body.new-ui #sprite-frames,
-body.new-ui #preview-div {
-    box-sizing: border-box;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    margin: 10px;
-    background: rgba(9, 17, 27, 0.55);
+    min-width: 0;
 }
 
 body.new-ui #controls {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
-    padding: 9px;
-    margin: 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    background: rgba(24, 36, 52, 0.97);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+    max-width: 100%;
+    gap: 6px;
 }
 
 body.new-ui #controls > * {
     min-width: 0;
-    box-sizing: border-box;
-    justify-content: center;
-    border-radius: 9px;
 }
 
-body.new-ui #controls label {
-    gap: 6px;
-    padding: 7px;
-    font-size: 0.9rem;
-}
-
-body.new-ui .drop-up-menu {
-    z-index: 20;
-    gap: 5px;
-    padding: 7px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: var(--surface-raised);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-}
-
-body.new-ui dialog {
-    max-width: calc(100vw - 28px);
-    border: 1px solid var(--border-color);
-    border-radius: 16px;
-    background: var(--surface);
-    color: var(--text-color);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
-}
-
-body.new-ui dialog > div {
-    padding: 18px;
-}
-
-body.new-ui dialog hr {
-    border: 0;
-    border-top: 1px solid var(--border-color);
-    margin: 14px 0;
-}
-
-body.new-ui button:focus-visible,
-body.new-ui input:focus-visible,
-body.new-ui select:focus-visible {
-    outline: 2px solid #78c9f4;
-    outline-offset: 2px;
+body.new-ui input,
+body.new-ui select,
+body.new-ui textarea {
+    max-width: 100%;
 }
 
 @media screen and (max-width: 530px) {
     body.new-ui main {
-        width: calc(100% - 12px);
-        padding-top: 8px;
+        width: calc(100% - 10px);
+        padding-top: 5px;
+    }
+
+    body.new-ui #title {
+        font-size: clamp(1.15rem, 5vw, 1.6rem);
+        margin: 6px 0 12px;
     }
 
     body.new-ui #character-name-control {
         grid-template-columns: 1fr;
-        gap: 6px;
+        gap: 5px;
+    }
+
+    body.new-ui #app-tabs {
+        height: auto;
+    }
+
+    body.new-ui #app-tabs button {
+        min-width: 0;
+        min-height: 42px;
+        padding: 7px 5px;
     }
 
     body.new-ui #controls {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 7px;
     }
 
     body.new-ui #controls button {
-        min-height: 44px;
-        font-size: 0.88rem;
+        min-height: 40px;
     }
 
     body.new-ui #sprite-frames,
     body.new-ui #preview-div {
-        height: 55vh;
+        max-width: 100%;
     }
 }
 

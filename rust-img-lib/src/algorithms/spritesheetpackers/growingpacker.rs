@@ -369,21 +369,17 @@ impl Packer for GrowingPacker
                 id: *imghash
             });
         }
-        let result = if self.packing_mode == "original" {
-            helpers::bin_pack(rects.clone().into_iter(), |im| (im.width * im.height) as i32)?
-        } else {
-            // Try deterministic insertion orders and retain the smallest generated atlas.
-            let mut candidates = vec![
-                helpers::bin_pack(rects.clone().into_iter(), |im| (im.width * im.height) as i32)?,
-                helpers::bin_pack(rects.clone().into_iter(), |im| im.width.max(im.height) as i32)?,
-                helpers::bin_pack(rects.into_iter(), |im| im.width as i32)?,
-            ];
-            candidates.sort_by_key(|packed| {
-                let area = packed.width() as u64 * packed.height() as u64;
-                (area, packed.width().max(packed.height()), packed.width().min(packed.height()))
-            });
-            candidates.remove(0)
-        };
+        if self.packing_mode == "original" {
+            let result = helpers::bin_pack(rects.into_iter(), |im| (im.width * im.height) as i32)?;
+            return Ok((result.width(), result.height(), result.items.into_iter().map(|(id, rect)| {
+                FitRect::new(rect.x, rect.y, rect.width, rect.height, id)
+            }).collect()));
+        }
+
+        // MaxRects uses free-rectangle splitting and Best Short Side Fit.
+        // Unlike the previous "new" mode, this is a genuinely different
+        // placement algorithm rather than the same tree packer with new sort orders.
+        super::maxrects::pack(&rects)
 
         Ok((result.width(), result.height(), result.items.into_iter().map(|(id, rect)| {
             FitRect::new(rect.x, rect.y, rect.width, rect.height, id)

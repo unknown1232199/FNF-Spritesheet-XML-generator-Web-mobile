@@ -1,113 +1,113 @@
 export const es: Record<string, string> = {
 
-  // Language and settings
+  // Idioma y ajustes
   language: 'Idioma',
   settings: 'Ajustes',
   image: 'Imagen',
-  imagePadding: 'Espaciado de imagen',
-  clipToBoundingBox: 'Ajustar al límite del fotograma',
+  imagePadding: 'Separación entre sprites',
+  clipToBoundingBox: 'Recortar al cuadro delimitador',
   darkMode: 'Modo oscuro',
 
-  // Animation and prefixes
-  animationPrefixing: 'Prefijo del nombre de animación',
+  // Animación y prefijos
+  animationPrefixing: 'Prefijos de animación',
   useCharacterName: 'Usar el nombre del personaje como prefijo',
   useCustomName: 'Usar un nombre personalizado como prefijo',
   customPrefix: 'Prefijo personalizado',
   noPrefix: 'No usar prefijo',
-  prefixExistingXml: 'Usar el prefijo también en fotogramas importados desde un Spritesheet existente',
-  trimDigits: 'Cantidad de dígitos que se eliminan del final al importar spritesheets existentes',
+  prefixExistingXml: 'Usar el prefijo incluso al importar fotogramas de un spritesheet existente',
+  trimDigits: 'Cantidad de dígitos que se eliminarán del final al importar spritesheets existentes',
   imageSequence: 'Generación de secuencia de imágenes',
-  uniqueFrames: 'Exportar solo fotogramas únicos al generar una secuencia de imágenes',
+  uniqueFrames: 'Exportar solo los fotogramas únicos al generar una secuencia de imágenes',
 
-  // Main sections and navigation
+  // Secciones principales y navegación
   characterName: 'Nombre del personaje:',
-  spritesheetGeneration: 'Generar Spritesheet',
-  icongridGeneration: 'Generar Icongrid',
-  view: 'Vista',
-  viewXml: 'Ver estructura XML',
+  spritesheetGeneration: 'Generación de spritesheet',
+  icongridGeneration: 'Generación de icongrid',
+  view: 'Ver',
+  viewXml: 'Ver estructura del XML',
   viewAnimation: 'Ver animación',
   xmlView: 'Vista XML',
 
-  // Selection and editing
+  // Selección y edición
   selectAll: 'Seleccionar todo',
   selection: 'Selección',
   setAnimationPrefix: 'Establecer prefijo de animación',
   deleteSelection: 'Eliminar selección',
   cloneSelection: 'Duplicar selección',
-  toggleRange: 'Alternar selección por rango',
+  toggleRange: 'Alternar selección de un rango',
   delete: 'Eliminar',
-  selectedFrames: 'Fotogramas seleccionados:',
+  selectedFrames: 'Has seleccionado',
   frames: 'fotogramas',
   modifySelection: 'Modificar selección',
   modifySelected: 'Modificar seleccionados',
   modify: 'Modificar',
 
-  // Importing and generation
+  // Importación y generación
   addPngs: 'Agregar PNG',
-  addSpritesheet: 'Agregar Spritesheet',
+  addSpritesheet: 'Agregar spritesheet',
   generate: 'Generar',
   generateXml: 'Generar XML',
-  generatePngSequence: 'Generar secuencia PNG',
-  selectSpritesheetOrXml: 'Seleccionar archivo Spritesheet o XML',
+  generatePngSequence: 'Generar secuencia de PNG',
+  selectSpritesheetOrXml: 'Seleccionar spritesheet o archivo XML',
   spritesheetPng: 'Spritesheet (.png)',
   xmlFile: 'Archivo XML (.xml)',
   spritesheetSelected: 'Spritesheet seleccionado:',
   xmlSelected: 'XML seleccionado:',
-  addSpritesheetXml: 'Agregar Spritesheet y XML',
-  enterAnimationPrefix: 'Ingresar prefijo de animación',
+  addSpritesheetXml: 'Agregar spritesheet y XML',
+  enterAnimationPrefix: 'Ingresá el prefijo de la animación',
   setPrefix: 'Establecer prefijo de animación',
   addingImages: 'Agregando imágenes',
-  generatingSpritesheet: 'Generando Spritesheet y XML....',
-  zippingFrames: 'Comprimiendo fotogramas individuales....',
+  generatingSpritesheet: 'Generando spritesheet y XML...',
+  zippingFrames: 'Comprimiendo fotogramas individuales...',
 
-  // Animation controls
+  // Controles de animación
   previous: 'Anterior',
   next: 'Siguiente',
   stop: 'Detener',
   play: 'Reproducir',
-  animation: 'animación',
-  animationScale: 'Escala de animación',
+  animation: 'Animación',
+  animationScale: 'Escala de la animación',
   legacyMode: 'Modo heredado',
 
-  // Icongrid controls
-  iconsSelected: 'Cantidad de iconos seleccionados:',
-  clearIcons: 'Quitar iconos',
-  addIcongrid: 'Agregar Icongrid',
-  clearIcongrid: 'Quitar Icongrid',
-  addIcons: 'Agregar iconos',
-  generateIcongrid: 'Generar Icongrid',
-  creatingIcongrid: 'Creando Icongrid....',
+  // Controles de icongrid
+  iconsSelected: 'Cantidad de íconos seleccionados:',
+  clearIcons: 'Borrar íconos',
+  addIcongrid: 'Agregar icongrid',
+  clearIcongrid: 'Borrar icongrid',
+  addIcons: 'Agregar íconos',
+  generateIcongrid: 'Generar icongrid',
+  creatingIcongrid: 'Creando icongrid...',
 
-  // XML and frame properties
+  // Propiedades del XML y de los fotogramas
   saveAndClose: 'Guardar y cerrar',
   prefix: 'Prefijo',
   width: 'Ancho',
   height: 'Alto',
-  frameX: 'Posición X',
-  frameY: 'Posición Y',
+  frameX: 'Fotograma X',
+  frameY: 'Fotograma Y',
   frameWidth: 'Ancho del fotograma',
   frameHeight: 'Alto del fotograma',
-  newImageWidth: 'Nuevo ancho de imagen',
-  newImageHeight: 'Nuevo alto de imagen',
-  flipX: 'Voltear X',
-  flipY: 'Voltear Y',
+  newImageWidth: 'Nuevo ancho de la imagen',
+  newImageHeight: 'Nuevo alto de la imagen',
+  flipX: 'Voltear en X',
+  flipY: 'Voltear en Y',
 
-  // Expressions and dialogs
+  // Expresiones y diálogos
   noteExpression: 'Nota: Podés ingresar un número o una expresión como',
-  expressionCurrent: 'Las expresiones se aplican al valor actual de cada celda (reemplazando',
-  expressionBoolean: 'Podés invertir valores booleanos usando la expresión:',
+  expressionCurrent: 'Las expresiones se aplicarán sobre el valor actual de cada celda (sustituyendo',
+  expressionBoolean: 'Podés invertir los valores booleanos usando la expresión:',
   close: 'Cerrar',
 
-  // Validation and errors
-  pleaseSelectSpritesheet: 'Seleccioná un Spritesheet',
+  // Validación y errores
+  pleaseSelectSpritesheet: 'Seleccioná un spritesheet',
   pleaseSelectXml: 'Seleccioná un XML',
-  validFilename: 'Ingresá un nombre de archivo válido para el personaje.',
+  validFilename: 'Ingresá un nombre de archivo válido para tu personaje.',
   addImages: 'Agregá algunas imágenes o spritesheets.',
-  noIcons: 'No hay iconos seleccionados. Seleccioná algunos iconos.',
-  noIcongrid: 'No hay ningún Icongrid seleccionado. Seleccioná uno.',
-  canvasError: 'Usá un navegador compatible con Canvas, como Chrome o Firefox.',
+  noIcons: 'No hay íconos seleccionados. Seleccioná algunos íconos.',
+  noIcongrid: 'No hay ningún icongrid seleccionado. Seleccioná uno.',
+  canvasError: 'Usá un navegador compatible con el renderizado de canvas, como Chrome o Firefox.',
 
-  // Language names
+  // Nombres de idiomas
   languageEnglish: 'English',
   languageSpanish: 'Español',
   languageIndonesian: 'Bahasa Indonesia',

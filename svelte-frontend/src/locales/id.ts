@@ -9,7 +9,7 @@ export const id: Record<string, string> = {
   image: 'Gambar',
   packingAlgorithm: 'Algoritma penyusunan spritesheet',
   packingOriginal: 'Asli (lama)',
-  packingNew: 'Baru (tata letak optimal)',
+  packingNew: 'MaxRects (penyesuaian sisi pendek terbaik)',
   optimizePngAlwaysOn: 'Optimalkan PNG (selalu aktif, tanpa kehilangan kualitas)',
   imagePadding: 'Jarak Tepi Gambar',
   clipToBoundingBox: 'Potong Sesuai Batas Kotak',

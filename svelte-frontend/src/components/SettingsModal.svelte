@@ -1,6 +1,7 @@
 <script lang="ts">
     import Modal from "./Modal.svelte";
     import { locale, t } from "../i18n";
+    import { newUiEnabled } from "../ui";
     let tr = (key: string): string => t(key, $locale);
     $: tr = (key: string): string => t(key, $locale);
 
@@ -29,6 +30,14 @@
 
 <Modal bind:showModal={showView}>
     <h2 slot="header">{tr("settings")}</h2>
+    <fieldset class="ui-setting">
+        <legend>{tr("interface")}</legend>
+        <label for="new-ui-enabled">
+            <input type="checkbox" id="new-ui-enabled" checked={$newUiEnabled} on:change={(event) => newUiEnabled.set((event.currentTarget as HTMLInputElement).checked)} />
+            {tr("newUi")}
+        </label>
+        <p>{tr("newUiDescription")}</p>
+    </fieldset>
     <fieldset class="language-setting">
         <legend>{tr("language")}</legend>
         <select aria-label={tr("language")} value={$locale} on:change={handleLanguageChange}>
@@ -95,6 +104,8 @@
 
 <style>
     .language-setting select { width: 100%; min-height: 2.5rem; margin-top: 0.35rem; }
+    .ui-setting p { margin: 0.35rem 0 0; opacity: 0.75; font-size: 0.9rem; }
+    .ui-setting label { display: flex; align-items: center; gap: 0.55rem; }
 
     #modal-content {
         width: 60vw;

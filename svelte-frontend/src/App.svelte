@@ -1,8 +1,10 @@
 <script lang="ts">
     import AppTab from "./components/AppTab.svelte";
     import { locale, t } from "./i18n";
+    import { newUiEnabled } from "./ui";
     let tr = (key: string): string => t(key, $locale);
     $: tr = (key: string): string => t(key, $locale);
+    $: if (typeof document !== "undefined" && document.body) document.body.classList.toggle("new-ui", $newUiEnabled);
     import IcongridGenerator from "./tabs/IcongridGenerator.svelte";
     import SpritesheetGenerator from "./tabs/SpritesheetGenerator.svelte";
 	import type { Wasm_T } from './global';

@@ -3,6 +3,9 @@ export const es: Record<string, string> = {
   // Idioma y ajustes
   language: 'Idioma',
   settings: 'Ajustes',
+  interface: 'Interfaz',
+  newUi: 'Usar la nueva interfaz',
+  newUiDescription: 'Desactivá esta opción para volver a la interfaz original.',
   image: 'Imagen',
   imagePadding: 'Separación entre sprites',
   clipToBoundingBox: 'Recortar al cuadro delimitador',

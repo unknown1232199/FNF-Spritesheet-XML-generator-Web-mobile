@@ -3,6 +3,9 @@ export const en: Record<string, string> = {
   // Language and settings
   language: 'Language',
   settings: 'Settings',
+  interface: 'Interface',
+  newUi: 'Use new interface',
+  newUiDescription: 'Turn this off to return to the original interface.',
   image: 'Image',
   imagePadding: 'Image Padding',
   clipToBoundingBox: 'Clip to Bounding Box',

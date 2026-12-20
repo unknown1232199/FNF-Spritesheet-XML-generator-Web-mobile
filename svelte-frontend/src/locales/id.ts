@@ -3,6 +3,9 @@ export const id: Record<string, string> = {
   // Bahasa dan pengaturan
   language: 'Bahasa',
   settings: 'Pengaturan',
+  interface: 'Antarmuka',
+  newUi: 'Gunakan antarmuka baru',
+  newUiDescription: 'Matikan opsi ini untuk kembali ke antarmuka asli.',
   image: 'Gambar',
   imagePadding: 'Jarak Tepi Gambar',
   clipToBoundingBox: 'Potong Sesuai Batas Kotak',

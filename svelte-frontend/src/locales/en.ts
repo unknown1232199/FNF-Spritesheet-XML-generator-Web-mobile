@@ -9,7 +9,7 @@ export const en: Record<string, string> = {
   image: 'Image',
   packingAlgorithm: 'Spritesheet packing algorithm',
   packingOriginal: 'Original (legacy)',
-  packingNew: 'New (optimized layout)',
+  packingNew: 'MaxRects (best short-side fit)',
   optimizePngAlwaysOn: 'Optimize PNG (always on, lossless)',
   imagePadding: 'Image Padding',
   clipToBoundingBox: 'Clip to Bounding Box',

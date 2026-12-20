@@ -3,6 +3,16 @@
     import { locale, t } from "../i18n";
     $: tr = (key: string) => t(key, $locale);
 
+    function handleLanguageChange(event: Event) {
+        const target = event.currentTarget;
+        if (!(target instanceof HTMLSelectElement)) return;
+
+        const value = target.value;
+        if (value === "en" || value === "es" || value === "id") {
+            locale.set(value);
+        }
+    }
+
     export let showView = false;
 
     export let settings = {
@@ -20,7 +30,7 @@
     <h2 slot="header">{$tr("settings")}</h2>
     <fieldset class="language-setting">
         <legend>{$tr("language")}</legend>
-        <select aria-label={$tr("language")} value={$locale} on:change={(event) => locale.set((event.currentTarget as HTMLSelectElement).value as "en" | "es" | "id")}>
+        <select aria-label={$tr("language")} value={$locale} on:change={handleLanguageChange}>
             <option value="en">{$tr("languageEnglish")}</option>
             <option value="es">{$tr("languageSpanish")}</option>
             <option value="id">{$tr("languageIndonesian")}</option>

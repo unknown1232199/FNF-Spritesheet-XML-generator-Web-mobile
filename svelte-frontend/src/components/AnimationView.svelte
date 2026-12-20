@@ -1,7 +1,9 @@
 <script lang="ts">
     import Modal from "./Modal.svelte";
     import { locale, t } from "../i18n";
-    $: tr = (key: string) => t(key, $locale);
+    function tr(key: string): string {
+        return t(key, $locale);
+    }
     import { AnimationController } from '../animationcontroller';
     import { onMount } from "svelte";
     import type { SpriteFrameData } from "../spriteframedata";

@@ -1,7 +1,9 @@
 <script lang="ts">
     import { openFileDialog, saveFile } from '../utils'
     import { locale, t } from '../i18n';
-    $: tr = (key: string) => t(key, $locale);
+    function tr(key: string): string {
+        return t(key, $locale);
+    }
     import { arrayBufferToBase64, base64EncArr } from '../b64utils';
     import { onDestroy } from 'svelte';
     import type { Wasm_T } from '../global';

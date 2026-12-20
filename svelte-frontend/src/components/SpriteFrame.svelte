@@ -4,7 +4,9 @@
     import { AnimationController } from '../animationcontroller';
     import { spriteframes, spritesheet_map } from '../stores';
     import { locale, t } from '../i18n';
-    $: tr = (key: string) => t(key, $locale);
+    function tr(key: string): string {
+        return t(key, $locale);
+    }
     let frameCanvas: HTMLCanvasElement;
     let frameDiv: HTMLDivElement;
     export let frameInfo: SpriteFrameData;

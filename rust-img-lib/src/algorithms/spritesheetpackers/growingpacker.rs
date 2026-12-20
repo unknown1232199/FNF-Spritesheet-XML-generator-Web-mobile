@@ -380,9 +380,5 @@ impl Packer for GrowingPacker
         // Unlike the previous "new" mode, this is a genuinely different
         // placement algorithm rather than the same tree packer with new sort orders.
         super::maxrects::pack(&rects)
-
-        Ok((result.width(), result.height(), result.items.into_iter().map(|(id, rect)| {
-            FitRect::new(rect.x, rect.y, rect.width, rect.height, id)
-        }).collect()))
     }
 }

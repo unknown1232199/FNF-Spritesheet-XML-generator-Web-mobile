@@ -1,4 +1,4 @@
-package com.unknown.fnfspritesheetxml;
+package com.unknown.fnfspritesheetxml.dev;
 
 import android.content.ContentValues;
 import android.net.Uri;

@@ -75,9 +75,9 @@ jobs:
 
       - name: Install native Android Downloads bridge
         run: |
-          mkdir -p svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml
-          cp svelte-frontend/android-native/DownloadsPlugin.java svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml/DownloadsPlugin.java
-          cp svelte-frontend/android-native/MainActivity.java svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml/MainActivity.java
+          mkdir -p svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml/dev
+          cp svelte-frontend/android-native/DownloadsPlugin.java svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml/dev/DownloadsPlugin.java
+          cp svelte-frontend/android-native/MainActivity.java svelte-frontend/android/app/src/main/java/com/unknown/fnfspritesheetxml/dev/MainActivity.java
 
       - name: Sync native Android project
         working-directory: svelte-frontend

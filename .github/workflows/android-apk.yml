@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -77,9 +77,28 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
           test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
 
-      - name: Refresh frontend lockfile
+      - name: Refresh frontend dependencies
+        if: github.ref_name == 'mobile-dev'
         working-directory: svelte-frontend
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: npm update --no-audit --no-fund
+
+      - name: Refresh Rust dependencies
+        if: github.ref_name == 'mobile-dev'
+        run: cargo update --manifest-path rust-img-lib/Cargo.toml
+
+      - name: Persist refreshed dependency lockfiles
+        if: github.ref_name == 'mobile-dev'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add svelte-frontend/package-lock.json rust-img-lib/Cargo.lock
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh mobile dependency lockfiles [skip ci]"
+            git push origin "$GITHUB_REF_NAME"
+          else
+            echo "Dependency lockfiles are already up to date."
+          fi
 
       - name: Install frontend dependencies
         working-directory: svelte-frontend
@@ -94,7 +113,7 @@ jobs:
         run: npx cap add android
 
       - name: Cache Gradle dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.gradle/caches

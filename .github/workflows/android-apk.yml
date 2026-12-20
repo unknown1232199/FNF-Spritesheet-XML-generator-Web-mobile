@@ -107,6 +107,8 @@ jobs:
 
       - name: Build Svelte and WebAssembly app
         working-directory: svelte-frontend
+        env:
+          SVELTE_DIAGNOSTICS: ${{ github.ref_name == 'mobile-dev' && '1' || '0' }}
         run: npm run build
 
       - name: Generate native Android project

@@ -10,6 +10,8 @@ import typescript from '@rollup/plugin-typescript';
 import rust from '@wasm-tool/rollup-plugin-rust';
 
 const production = !process.env.ROLLUP_WATCH;
+const diagnostics = process.env.SVELTE_DIAGNOSTICS === '1';
+const devBuild = !production || diagnostics;
 
 function serve() {
 	let server;
@@ -42,32 +44,18 @@ export default {
 	},
 	plugins: [
 		svelte({
-			preprocess: sveltePreprocess({ sourceMap: !production }),
+			preprocess: sveltePreprocess({ sourceMap: devBuild }),
 			compilerOptions: {
-				// enable run-time checks when not in production
-				dev: !production
+				// Keep component names and useful runtime checks in diagnostic builds.
+				dev: devBuild
 			}
 		}),
-		// we'll extract any component CSS out into
-		// a separate file - better for performance
 		css({ output: 'bundle.css' }),
-
-		// Add the configuration for your wasm-tool plugins
-		// The generated .wasm file is placed in the /build/ folder. 
-		// (Because this plugin runs wasm-pack build and copies the output into 'build/assets')
-		// To tell the server where to fetch the .wasm file you have to specify
-		// the path otherwise you get a 404 error (.wasm file not found).
 		rust({
 			verbose: true,
 			serverPath: "/build/",
-			debug: !production
+			debug: devBuild
 		}),
-
-		// If you have external dependencies installed from
-		// npm, you'll most likely need these plugins. In
-		// some cases you'll need additional configuration -
-		// consult the documentation for details:
-		// https://github.com/rollup/plugins/tree/master/packages/commonjs
 		resolve({
 			browser: true,
 			dedupe: ['svelte'],
@@ -75,21 +63,12 @@ export default {
 		}),
 		commonjs(),
 		typescript({
-			sourceMap: !production,
-			inlineSources: !production
+			sourceMap: devBuild,
+			inlineSources: devBuild
 		}),
-
-		// In dev mode, call `npm run start` once
-		// the bundle has been generated
 		!production && serve(),
-
-		// Watch the `public` directory and refresh the
-		// browser on changes when not in production
 		!production && livereload('public'),
-
-		// If we're building for production (npm run build
-		// instead of npm run dev), minify
-		production && terser()
+		production && !diagnostics && terser()
 	],
 	watch: {
 		clearScreen: false

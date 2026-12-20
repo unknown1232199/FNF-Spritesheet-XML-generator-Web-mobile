@@ -3,15 +3,17 @@ import wasm from '../../rust-img-lib/Cargo.toml';
 import './styles.css';
 
 let appMounted = false;
+let startupStage = 'Loading WebAssembly module';
 
 function errorMessage(error: unknown): string {
 	if (error instanceof Error) {
-		return error.stack || error.message;
+		const details = [error.name + ': ' + error.message, error.stack].filter(Boolean);
+		const cause = (error as Error & { cause?: unknown }).cause;
+		if (cause !== undefined) details.push('Caused by: ' + errorMessage(cause));
+		return details.join('\n\n');
 	}
 
-	if (typeof error === 'string') {
-		return error;
-	}
+	if (typeof error === 'string') return error;
 
 	try {
 		return JSON.stringify(error, null, 2);
@@ -21,7 +23,7 @@ function errorMessage(error: unknown): string {
 }
 
 function showStartupError(error: unknown): void {
-	console.error('[FNF Sprite Maker] Application startup failed:', error);
+	console.error('[FNF Sprite Maker] Application startup failed during ' + startupStage + ':', error);
 
 	const panel = document.createElement('section');
 	panel.setAttribute('role', 'alert');
@@ -42,7 +44,7 @@ function showStartupError(error: unknown): void {
 	heading.textContent = 'The app could not start';
 
 	const message = document.createElement('p');
-	message.textContent = 'Startup failed while loading the application or its WebAssembly module.';
+	message.textContent = 'Startup failed during: ' + startupStage + '.';
 
 	const details = document.createElement('pre');
 	details.textContent = errorMessage(error);
@@ -60,36 +62,35 @@ function showStartupError(error: unknown): void {
 
 window.addEventListener('error', (event) => {
 	console.error('[FNF Sprite Maker] Runtime error:', event.error || event.message);
-	if (!appMounted && event.error) {
-		showStartupError(event.error);
-	}
+	if (!appMounted && event.error) showStartupError(event.error);
 });
 
 window.addEventListener('unhandledrejection', (event) => {
 	console.error('[FNF Sprite Maker] Unhandled promise rejection:', event.reason);
-	if (!appMounted) {
-		showStartupError(event.reason);
-	}
+	if (!appMounted) showStartupError(event.reason);
 });
 
 async function init(): Promise<void> {
 	try {
+		startupStage = 'Loading WebAssembly module';
 		const wasmModule = await wasm();
 
+		startupStage = 'Checking WebAssembly exports';
 		if (!wasmModule || typeof wasmModule.init_panic_hook !== 'function') {
 			throw new Error('The WebAssembly module loaded without the expected init_panic_hook export.');
 		}
 
+		startupStage = 'Initializing WebAssembly panic hook';
 		wasmModule.init_panic_hook();
 
+		startupStage = 'Creating Svelte application components';
 		new App({
 			target: document.body,
-			props: {
-				wasm: wasmModule
-			}
+			props: { wasm: wasmModule }
 		});
 
 		appMounted = true;
+		startupStage = 'Application mounted';
 		console.info('[FNF Sprite Maker] Application started successfully.');
 	} catch (error) {
 		showStartupError(error);

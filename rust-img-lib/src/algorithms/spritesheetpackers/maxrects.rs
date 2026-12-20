@@ -54,7 +54,7 @@ fn split_free_rectangles(free: &mut Vec<Rect>, used: Rect) {
     *free = next.into_iter().zip(keep).filter_map(|(r, keep)| if keep && r.w > 0 && r.h > 0 { Some(r) } else { None }).collect();
 }
 
-fn pack_fixed<T: Copy>(items: &[PackingRectangle<T>], width: u32, height: u32) -> Option<(u32, u32, Vec<FitRect>)> {
+fn pack_fixed(items: &[PackingRectangle<u64>], width: u32, height: u32) -> Option<(u32, u32, Vec<FitRect>)> {
     let mut ordered = items.to_vec();
     ordered.sort_by(|a, b| {
         (b.width as u64 * b.height as u64)
@@ -69,7 +69,7 @@ fn pack_fixed<T: Copy>(items: &[PackingRectangle<T>], width: u32, height: u32) -
     let mut used_h = 0;
 
     for item in ordered {
-        let mut best: Option<(usize, u32, u32, u32)> = None;
+        let mut best: Option<(usize, u32, u32, u32, u32)> = None;
         for (index, area) in free.iter().enumerate() {
             if item.width > area.w || item.height > area.h { continue; }
             let leftover_w = area.w - item.width;
@@ -86,7 +86,7 @@ fn pack_fixed<T: Copy>(items: &[PackingRectangle<T>], width: u32, height: u32) -
         split_free_rectangles(&mut free, used);
         used_w = used_w.max(used.right());
         used_h = used_h.max(used.bottom());
-        placed.push(FitRect::new(x, y, item.width, item.height, item.id as u64));
+        placed.push(FitRect::new(x, y, item.width, item.height, item.id));
     }
     Some((used_w, used_h, placed))
 }

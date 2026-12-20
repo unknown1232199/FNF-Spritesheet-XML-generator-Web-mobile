@@ -153,3 +153,219 @@ body.new-ui textarea {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* Portrait layout: reorganize controls instead of shrinking the desktop layout. */
+@media screen and (max-width: 600px) and (orientation: portrait) {
+    body.new-ui,
+    body.new-ui #svelte {
+        min-width: 0;
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    body.new-ui main {
+        width: calc(100% - 12px);
+        max-width: 100%;
+        padding: 6px 0 12px;
+    }
+
+    body.new-ui #title {
+        font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    body.new-ui #character-name-control {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        width: 100%;
+    }
+
+    body.new-ui #character-name-control > label {
+        transform: none;
+    }
+
+    body.new-ui #character-name-control input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+    }
+
+    body.new-ui #app-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+        height: auto;
+    }
+
+    body.new-ui #app-tabs button {
+        min-height: 44px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    body.new-ui #tab-container,
+    body.new-ui #controls,
+    body.new-ui #preview-div,
+    body.new-ui #sprite-frames {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.new-ui #sprite-frames {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+        justify-items: center;
+        align-content: start;
+        gap: 6px;
+        height: 48dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 6px;
+    }
+
+    body.new-ui #controls {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+
+    body.new-ui #controls > * {
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    body.new-ui #controls button {
+        min-height: 42px;
+        padding: 7px 5px;
+        white-space: normal;
+    }
+
+    body.new-ui #preview-div {
+        height: 42dvh;
+        overflow: auto;
+    }
+
+    body.new-ui #preview-div img,
+    body.new-ui canvas {
+        max-width: 100%;
+        height: auto;
+    }
+
+    body.new-ui dialog {
+        box-sizing: border-box;
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+        max-height: 88dvh;
+        overflow: auto;
+    }
+
+    body.new-ui dialog > div {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.new-ui #modal-content {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    body.new-ui .anim-view-container {
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        height: auto;
+    }
+
+    body.new-ui .anim-view-container select,
+    body.new-ui .anim-view-container button {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body.new-ui #view-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        max-height: 72dvh;
+        overflow: auto;
+    }
+
+    body.new-ui #mini-table-view,
+    body.new-ui #mini-table-view > *,
+    body.new-ui #mini-table-view > * > table,
+    body.new-ui .mini-controls-horizontal {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    body.new-ui .mini-controls-horizontal {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    body.new-ui .mini-controls-horizontal > button {
+        flex: 1 1 5rem;
+        min-height: 40px;
+    }
+
+    body.new-ui .controls-horizontal {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    body.new-ui .xmlview-input {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    body.new-ui .xmlview-input > input {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.new-ui .canvas-div {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        height: 30dvh;
+        overflow: auto;
+    }
+
+    body.new-ui #legacy-mode-label {
+        min-height: 42px;
+    }
+
+    body.new-ui input,
+    body.new-ui select,
+    body.new-ui textarea {
+        box-sizing: border-box;
+        min-width: 0;
+    }
+}

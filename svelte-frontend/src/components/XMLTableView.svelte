@@ -6,9 +6,8 @@
     import { spriteframes } from '../stores';
     import { Parser } from "expr-eval";
     import { locale, t } from "../i18n";
-    function tr(key: string): string {
-        return t(key, $locale);
-    }
+    let tr = (key: string): string => t(key, $locale);
+    $: tr = (key: string): string => t(key, $locale);
 
     export let showView = false;
 

@@ -1,9 +1,8 @@
 <script lang="ts">
     import Modal from "./Modal.svelte";
     import { locale, t } from "../i18n";
-    function tr(key: string): string {
-        return t(key, $locale);
-    }
+    let tr = (key: string): string => t(key, $locale);
+    $: tr = (key: string): string => t(key, $locale);
 
     function handleLanguageChange(event: Event) {
         const target = event.currentTarget;

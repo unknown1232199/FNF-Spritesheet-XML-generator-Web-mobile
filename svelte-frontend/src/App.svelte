@@ -1,9 +1,8 @@
 <script lang="ts">
     import AppTab from "./components/AppTab.svelte";
     import { locale, t } from "./i18n";
-    function tr(key: string): string {
-        return t(key, $locale);
-    }
+    let tr = (key: string): string => t(key, $locale);
+    $: tr = (key: string): string => t(key, $locale);
     import IcongridGenerator from "./tabs/IcongridGenerator.svelte";
     import SpritesheetGenerator from "./tabs/SpritesheetGenerator.svelte";
 	import type { Wasm_T } from './global';

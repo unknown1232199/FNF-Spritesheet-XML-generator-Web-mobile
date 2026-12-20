@@ -18,7 +18,7 @@ pub fn set_panic_hook() {
 pub fn encode_image_as_png(img: &image::DynamicImage) -> Vec<u8>
 {
     let mut out_vec = Vec::new();
-    let png_encoder = image::codecs::png::PngEncoder::new(&mut out_vec);
+    let png_encoder = image::codecs::png::PngEncoder::new_with_quality(&mut out_vec, image::codecs::png::CompressionType::Best, image::codecs::png::FilterType::Adaptive);
     png_encoder.write_image(img.as_bytes(), img.width(), img.height(), img.color()).expect("Error writing png to buffer!");
     out_vec
 }

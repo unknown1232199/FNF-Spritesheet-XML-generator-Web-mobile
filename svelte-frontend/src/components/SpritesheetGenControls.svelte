@@ -21,6 +21,7 @@
 
     let imgSettings = {
         padding: 2,
+        packingMode: 'new',
         prefixType: 'no-prefix',
         usePrefixOnXMLFrames: false,
         customPrefix: '',
@@ -239,7 +240,7 @@
         genPercent = 0;
         progDlg.showModal();
         const { GrowingPacker } = wasm;
-        const growingpacker = GrowingPacker.new(charname, imgSettings.padding);
+        const growingpacker = GrowingPacker.new(charname, imgSettings.padding, imgSettings.packingMode);
 
         const n_steps = Array.from($spritesheet_map.entries()).length + $spriteframes.length;
         let curStepNumber = 0;

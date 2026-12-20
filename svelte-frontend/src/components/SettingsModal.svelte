@@ -25,6 +25,7 @@
 
     export let settings = {
         padding: 2,
+        packingMode: 'new',
         prefixType: 'no-prefix',
         usePrefixOnXMLFrames: false,
         customPrefix: '',
@@ -55,6 +56,15 @@
     <div id="modal-content">
         <fieldset>
             <legend>{tr("image")}</legend>
+            <label for="packing-mode">{tr("packingAlgorithm")}</label>
+            <select id="packing-mode" bind:value={settings.packingMode}>
+                <option value="original">{tr("packingOriginal")}</option>
+                <option value="new">{tr("packingNew")}</option>
+            </select>
+            <label class="locked-setting" for="optimize-png">
+                <input type="checkbox" id="optimize-png" checked disabled />
+                {tr("optimizePngAlwaysOn")}
+            </label>
             <label for="padding">
                 {tr("imagePadding")}
                 <input type="number" name="padding" id="padding" bind:value={settings.padding} min="0" max="20" />
@@ -109,6 +119,8 @@
 </Modal>
 
 <style>
+    #modal-content select { width: 100%; min-height: 2.5rem; margin: 0.35rem 0 0.65rem; }
+    .locked-setting { opacity: 0.85; }
     .language-setting select { width: 100%; min-height: 2.5rem; margin-top: 0.35rem; }
     .ui-setting p { margin: 0.35rem 0 0; opacity: 0.75; font-size: 0.9rem; }
     .ui-setting label { display: flex; align-items: center; gap: 0.55rem; }

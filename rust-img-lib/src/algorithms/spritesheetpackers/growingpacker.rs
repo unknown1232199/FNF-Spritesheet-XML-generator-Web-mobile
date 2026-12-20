@@ -92,13 +92,14 @@ pub struct GrowingPacker
     frame_image_cache: ImageCache,
     frames: HashMap<u64, Vec<FrameInfo>>,
     _spritesheet_store: HashMap<String, image::DynamicImage>,
-    _frame_count: usize
+    _frame_count: usize,
+    packing_mode: String
 }
 
 #[wasm_bindgen]
 impl GrowingPacker
 {
-    pub fn new(charname: String, padding: u32) -> Self
+    pub fn new(charname: String, padding: u32, packing_mode: String) -> Self
     {
         Self {
             character_name: charname,
@@ -106,7 +107,8 @@ impl GrowingPacker
             frame_image_cache: ImageCache::new(),
             frames: HashMap::new(),
             _spritesheet_store: HashMap::new(),
-            _frame_count: 0
+            _frame_count: 0,
+            packing_mode
         }
     }
 
@@ -367,23 +369,24 @@ impl Packer for GrowingPacker
                 id: *imghash
             });
         }
-        let result = helpers::bin_pack(rects.into_iter(), |im| (im.width*im.height) as i32)?;
-        
-        Ok(
-            (
-                result.width(), 
-                result.height(), 
-                result.items
-                .into_iter()
-                .map(
-                    |(i, elem)| FitRect::new(
-                        elem.x as u32, elem.y as u32, 
-                        elem.width as u32, elem.height as u32, 
-                        i
-                    )
-                )
-                .collect()
-            )
-        )
+        let result = if self.packing_mode == "original" {
+            helpers::bin_pack(rects.clone().into_iter(), |im| (im.width * im.height) as i32)?
+        } else {
+            // Try deterministic insertion orders and retain the smallest generated atlas.
+            let mut candidates = vec![
+                helpers::bin_pack(rects.clone().into_iter(), |im| (im.width * im.height) as i32)?,
+                helpers::bin_pack(rects.clone().into_iter(), |im| im.width.max(im.height) as i32)?,
+                helpers::bin_pack(rects.into_iter(), |im| im.width as i32)?,
+            ];
+            candidates.sort_by_key(|packed| {
+                let area = packed.width() as u64 * packed.height() as u64;
+                (area, packed.width().max(packed.height()), packed.width().min(packed.height()))
+            });
+            candidates.remove(0)
+        };
+
+        Ok((result.width(), result.height(), result.items.into_iter().map(|(id, rect)| {
+            FitRect::new(rect.x, rect.y, rect.width, rect.height, id)
+        }).collect()))
     }
 }

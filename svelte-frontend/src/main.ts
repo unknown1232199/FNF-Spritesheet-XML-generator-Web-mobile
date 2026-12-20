@@ -1,16 +1,17 @@
 import App from './App.svelte';
 import wasm from '../../rust-img-lib/Cargo.toml';
 import './styles.css';
+import { restoreProjectState, startProjectPersistence } from './persistence';
 
 let appMounted = false;
-let startupStage = 'Loading WebAssembly module';
+let startupStage = 'Restoring the previous project';
 
 function errorMessage(error: unknown): string {
 	if (error instanceof Error) {
 		const details = [error.name + ': ' + error.message, error.stack].filter(Boolean);
 		const cause = (error as Error & { cause?: unknown }).cause;
 		if (cause !== undefined) details.push('Caused by: ' + errorMessage(cause));
-		return details.join('\n\n');
+		return details.join('\\n\\n');
 	}
 
 	if (typeof error === 'string') return error;
@@ -72,6 +73,10 @@ window.addEventListener('unhandledrejection', (event) => {
 
 async function init(): Promise<void> {
 	try {
+		startupStage = 'Restoring the previous project';
+		await restoreProjectState();
+		startProjectPersistence();
+
 		startupStage = 'Loading WebAssembly module';
 		const wasmModule = await wasm();
 

@@ -1,17 +1,12 @@
 :root {
     --background: #0b0c10;
-
     --text-color: #e4f0f1;
     --text-color-2: #000;
     --button-disabled-text: #979797;
     --border-color: #c5c6c7;
-
     --frame-border-color: #1a2368;
-    
     --secondary-button: #1f2833;
     --secondary-button-emphasized: #6d8eb7;
-    
-    /* --primary-button: #66fcf1; */
     --table-row-selected: #1f2833;
     --frame-hovered: #c5c6c7;
     --frame-selected: #556e8c;
@@ -19,18 +14,13 @@
 
 .light-mode {
     --background: #b1c1ff;
-
     --text-color: #000;
     --text-color-2: #222222;
     --button-disabled-text: #434343;
     --border-color: #1c291f;
-
     --frame-border-color: #2bad3c;
-    
     --secondary-button-emphasized: #44834b;
     --secondary-button: #67ab66;
-    
-    /* --primary-button: #57da57; */
     --table-row-selected: #256a36;
     --frame-hovered: #0b3c00;
     --frame-selected: #00930a77;
@@ -60,87 +50,313 @@ div {
     color: var(--text-color);
 }
 
+/* The new interface changes layout only. Original colors and controls stay intact. */
+body.new-ui {
+    min-width: 0;
+    overflow-x: hidden;
+}
 
-/* Mobile layout improvements that preserve the original visual identity. */
 body.new-ui main {
     box-sizing: border-box;
-    width: min(100% - 16px, 1100px);
+    width: min(calc(100% - 16px), 1100px);
+    max-width: 100%;
     margin: 0 auto;
     padding: 8px 0 16px;
 }
 
 body.new-ui #title {
     margin: 8px 0 16px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 body.new-ui #character-name-control {
+    display: grid;
     grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr);
-    gap: 8px;
     align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+body.new-ui #character-name-control > label {
+    transform: none;
+}
+
+body.new-ui #character-name-control input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
 }
 
 body.new-ui #app-tabs {
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    height: auto;
     margin: 12px 0 8px;
 }
 
+body.new-ui #app-tabs button {
+    min-width: 0;
+    min-height: 42px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 body.new-ui #tab-container {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+}
+
+body.new-ui #sprite-frames {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    align-items: start;
+    justify-items: center;
+    align-content: start;
+    gap: 8px;
+    width: 100%;
+    height: min(60vh, 720px);
+    min-height: 220px;
+    padding: 8px;
+    overflow: auto;
+}
+
+body.new-ui #sprite-frames .frame-container {
+    box-sizing: border-box;
+    width: 120px;
+    max-width: 100%;
     min-width: 0;
 }
 
 body.new-ui #controls {
     box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+    width: 100%;
     max-width: 100%;
-    gap: 6px;
+    margin: 8px 0 0;
+    padding: 8px;
 }
 
 body.new-ui #controls > * {
+    box-sizing: border-box;
     min-width: 0;
+    max-width: 100%;
+}
+
+body.new-ui #controls button {
+    min-height: 42px;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 body.new-ui input,
 body.new-ui select,
 body.new-ui textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+}
+
+body.new-ui #view-container {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 72dvh;
+    overflow: auto;
+}
+
+body.new-ui #table-div {
+    min-width: 0;
+    max-width: 100%;
+    overflow: auto;
+}
+
+body.new-ui #mini-table-view,
+body.new-ui #mini-table-view > *,
+body.new-ui #mini-table-view > * > table {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 100%;
 }
 
-@media screen and (max-width: 530px) {
+body.new-ui .mini-controls-horizontal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+}
+
+body.new-ui .mini-controls-horizontal > button {
+    flex: 1 1 5rem;
+    min-height: 40px;
+}
+
+body.new-ui .controls-horizontal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+}
+
+body.new-ui .xmlview-input {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+
+body.new-ui .xmlview-input > input {
+    width: 100%;
+    min-width: 0;
+}
+
+body.new-ui .canvas-div {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    height: min(38dvh, 360px);
+    overflow: auto;
+}
+
+body.new-ui .canvas-div canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+}
+
+body.new-ui .anim-view-container {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+}
+
+body.new-ui .anim-view-container select,
+body.new-ui .anim-view-container button {
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.new-ui #modal-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+}
+
+body.new-ui dialog {
+    box-sizing: border-box;
+    width: min(calc(100vw - 20px), 720px);
+    max-width: calc(100vw - 20px);
+    max-height: 88dvh;
+    overflow: auto;
+}
+
+body.new-ui dialog > div {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+}
+
+@media screen and (max-width: 600px) {
     body.new-ui main {
-        width: calc(100% - 10px);
-        padding-top: 5px;
+        width: calc(100% - 12px);
+        padding: 6px 0 12px;
     }
 
     body.new-ui #title {
-        font-size: clamp(1.15rem, 5vw, 1.6rem);
+        font-size: clamp(1.05rem, 5.2vw, 1.45rem);
         margin: 6px 0 12px;
     }
 
     body.new-ui #character-name-control {
-        grid-template-columns: 1fr;
-        gap: 5px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    body.new-ui #character-name-control input {
+        min-height: 42px;
     }
 
     body.new-ui #app-tabs {
-        height: auto;
+        gap: 6px;
     }
 
     body.new-ui #app-tabs button {
-        min-width: 0;
-        min-height: 42px;
+        min-height: 44px;
         padding: 7px 5px;
+    }
+
+    body.new-ui #sprite-frames {
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        height: 48dvh;
+        min-height: 190px;
+        gap: 6px;
+        padding: 6px;
     }
 
     body.new-ui #controls {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
     }
 
     body.new-ui #controls button {
-        min-height: 40px;
+        min-height: 42px;
+        padding: 7px 5px;
     }
 
-    body.new-ui #sprite-frames,
-    body.new-ui #preview-div {
-        max-width: 100%;
+    body.new-ui #table-div {
+        display: none;
+    }
+
+    body.new-ui #mini-table-view {
+        display: block;
+    }
+
+    body.new-ui .modify-btn-large-screen {
+        display: none;
+    }
+
+    body.new-ui .controls-horizontal {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.new-ui .canvas-div {
+        height: 30dvh;
+    }
+}
+
+@media screen and (min-width: 601px) {
+    body.new-ui #view-container {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        max-height: 76dvh;
+    }
+
+    body.new-ui #table-div {
+        display: block;
+    }
+
+    body.new-ui #mini-table-view {
+        display: none;
     }
 }
 
@@ -151,221 +367,5 @@ body.new-ui textarea {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
-    }
-}
-
-/* Portrait layout: reorganize controls instead of shrinking the desktop layout. */
-@media screen and (max-width: 600px) and (orientation: portrait) {
-    body.new-ui,
-    body.new-ui #svelte {
-        min-width: 0;
-        width: 100%;
-        overflow-x: hidden;
-    }
-
-    body.new-ui main {
-        width: calc(100% - 12px);
-        max-width: 100%;
-        padding: 6px 0 12px;
-    }
-
-    body.new-ui #title {
-        font-size: clamp(1.05rem, 5.2vw, 1.45rem);
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-    }
-
-    body.new-ui #character-name-control {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-        width: 100%;
-    }
-
-    body.new-ui #character-name-control > label {
-        transform: none;
-    }
-
-    body.new-ui #character-name-control input {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-        min-height: 42px;
-    }
-
-    body.new-ui #app-tabs {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        width: 100%;
-        height: auto;
-    }
-
-    body.new-ui #app-tabs button {
-        min-height: 44px;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    body.new-ui #tab-container,
-    body.new-ui #controls,
-    body.new-ui #preview-div,
-    body.new-ui #sprite-frames {
-        box-sizing: border-box;
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    body.new-ui #sprite-frames {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-        justify-items: center;
-        align-content: start;
-        gap: 6px;
-        height: 48dvh;
-        overflow-y: auto;
-        overflow-x: hidden;
-        padding: 6px;
-    }
-
-    body.new-ui #controls {
-        position: static;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        padding: 6px;
-    }
-
-    body.new-ui #controls > * {
-        box-sizing: border-box;
-        min-width: 0;
-        max-width: 100%;
-        overflow-wrap: anywhere;
-    }
-
-    body.new-ui #controls button {
-        min-height: 42px;
-        padding: 7px 5px;
-        white-space: normal;
-    }
-
-    body.new-ui #preview-div {
-        height: 42dvh;
-        overflow: auto;
-    }
-
-    body.new-ui #preview-div img,
-    body.new-ui canvas {
-        max-width: 100%;
-        height: auto;
-    }
-
-    body.new-ui dialog {
-        box-sizing: border-box;
-        width: calc(100vw - 16px);
-        max-width: calc(100vw - 16px);
-        max-height: 88dvh;
-        overflow: auto;
-    }
-
-    body.new-ui dialog > div {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-width: 0;
-    }
-
-    body.new-ui #modal-content {
-        box-sizing: border-box;
-        width: 100%;
-    }
-
-    body.new-ui .anim-view-container {
-        box-sizing: border-box;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        height: auto;
-    }
-
-    body.new-ui .anim-view-container select,
-    body.new-ui .anim-view-container button {
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    body.new-ui #view-container {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        width: 100%;
-        max-width: 100%;
-        height: auto;
-        max-height: 72dvh;
-        overflow: auto;
-    }
-
-    body.new-ui #mini-table-view,
-    body.new-ui #mini-table-view > *,
-    body.new-ui #mini-table-view > * > table,
-    body.new-ui .mini-controls-horizontal {
-        box-sizing: border-box;
-        width: 100%;
-        max-width: 100%;
-    }
-
-    body.new-ui .mini-controls-horizontal {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-    }
-
-    body.new-ui .mini-controls-horizontal > button {
-        flex: 1 1 5rem;
-        min-height: 40px;
-    }
-
-    body.new-ui .controls-horizontal {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        width: 100%;
-    }
-
-    body.new-ui .xmlview-input {
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        width: 100%;
-        min-width: 0;
-        margin: 0;
-    }
-
-    body.new-ui .xmlview-input > input {
-        box-sizing: border-box;
-        width: 100%;
-        min-width: 0;
-    }
-
-    body.new-ui .canvas-div {
-        position: relative;
-        width: 100%;
-        max-width: 100%;
-        height: 30dvh;
-        overflow: auto;
-    }
-
-    body.new-ui #legacy-mode-label {
-        min-height: 42px;
-    }
-
-    body.new-ui input,
-    body.new-ui select,
-    body.new-ui textarea {
-        box-sizing: border-box;
-        min-width: 0;
     }
 }

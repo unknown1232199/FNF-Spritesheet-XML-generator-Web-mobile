@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.unknown.fnfspritesheetxml',
-  appName: 'FNF Spritesheet XML Generator',
+  appName: 'FNF Sprite Maker',
   webDir: 'public',
   bundledWebRuntime: false,
   android: {

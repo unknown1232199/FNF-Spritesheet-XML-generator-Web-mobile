@@ -63,92 +63,96 @@
         _animScaleInput.value = ''+animController.animationScale;
     });
 
-    function onKeyPressTable(ev: KeyboardEvent)
+    $: if(showView && currSelectedRow === null && $spriteframes.length > 0 && animController.context)
     {
-        ev.preventDefault();
-        switch (ev.key)
+        _handleRowClick(0);
+        drawFrameWithBox($spriteframes[0]).then(()=>{});
+    }
+
+    async function onKeyPressTable(ev: KeyboardEvent)
+    {
+        if($spriteframes.length === 0 || ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+        let index: number;
+        switch(ev.key)
         {
             case 'ArrowUp':
-                let nextRow = (currSelectedRow - 1 >= 0) ? currSelectedRow - 1 : $spriteframes.length - 1;
-                _handleRowClick(nextRow);
+                ev.preventDefault();
+                index = currSelectedRow === null ? 0 : (currSelectedRow - 1 + $spriteframes.length) % $spriteframes.length;
                 break;
             case 'ArrowDown':
-                let prevRow = (currSelectedRow + 1) % $spriteframes.length;
-                _handleRowClick(prevRow);
+                ev.preventDefault();
+                index = currSelectedRow === null ? 0 : (currSelectedRow + 1) % $spriteframes.length;
                 break;
             case 'Home':
-                _handleRowClick(0);
+                ev.preventDefault();
+                index = 0;
                 break;
             case 'End':
-                _handleRowClick($spriteframes.length - 1);
+                ev.preventDefault();
+                index = $spriteframes.length - 1;
                 break;
             default:
-                // console.log(`Selected rows are at: ${selectedRows}`);
-                break;
+                return;
         }
-        drawFrameWithBox($spriteframes[currSelectedRow]).then(() => {}); // too lazy to make this whole function async :p
-        rows[currSelectedRow].scrollIntoView(false);
+        _handleRowClick(index);
+        await drawFrameWithBox($spriteframes[index]);
+        rows[index]?.scrollIntoView(false);
     }
 
     async function drawFrameWithBox(sprframe: SpriteFrameData)
     {
-        if(canvasElement)
-        {
-            await animController.initFrames([ sprframe ]);
-            animController.clearCanvas();
-            animController.drawImage(animController.curImgs[0], sprframe, true);
-        }
+        if(!canvasElement || !animController || !sprframe) return;
+        await animController.initFrames([sprframe]);
+        if(animController.curImgs.length === 0) return;
+        animController.clearCanvas();
+        animController.drawImage(animController.curImgs[0], sprframe, true);
     }
 
     function _onAnimationScaleChange(e: Event)
     {
-        animController.animationScale = parseFloat((e.target as HTMLInputElement).value);
-        drawFrameWithBox(curSprFrame).then(()=>{});
-        animController = animController;
+        const input = e.currentTarget as HTMLInputElement;
+        const value = Number(input.value);
+        if(!Number.isFinite(value) || value <= 0)
+        {
+            input.value = String(animController.animationScale);
+            return;
+        }
+        animController.animationScale = value;
+        if(curSprFrame) drawFrameWithBox(curSprFrame).then(()=>{});
     }
 
     function _handleRowClick(index: number)
     {
+        if(index < 0 || index >= $spriteframes.length) return;
         currSelectedRow = index;
         curSprFrame = $spriteframes[index];
-        for(const r of rows)
-        {
-            if(r)
-            {
-                r.classList.remove('cell-selected');
-            }
-        }
-        rows[index].classList.add('cell-selected');
-
+        for(const row of rows) row?.classList.remove('cell-selected');
+        rows[index]?.classList.add('cell-selected');
         for(const prop of frameProperties)
-        {
-            frameControls[prop].value = '' + curSprFrame.frameRect[prop];
-        }
+            if(frameControls[prop]) frameControls[prop].value = String(curSprFrame.frameRect[prop]);
         for(const prop of transformProperties)
-        {
-            frameControls[prop].value = '' + curSprFrame.transform[prop];
-        }
+            if(frameControls[prop]) frameControls[prop].value = String(curSprFrame.transform[prop]);
         for(const prop of boolProperties)
-        {
-            frameControls[prop].checked = curSprFrame.transform[prop];
-        }
+            if(frameControls[prop]) frameControls[prop].checked = curSprFrame.transform[prop];
     }
 
     function onValueChange(e: Event)
     {
-        for(const prop of frameProperties)
+        if(!curSprFrame) return;
+        for(const prop of [...frameProperties, ...transformProperties])
         {
-            curSprFrame.frameRect[prop] = +frameControls[prop].value;
+            const raw = frameControls[prop].value.trim();
+            if(raw === "") return;
+            const value = Number(raw);
+            if(!Number.isFinite(value) || (['frameWidth', 'frameHeight', 'newWidth', 'newHeight'].includes(prop) && value < 1))
+            {
+                frameControls[prop].value = String(frameProperties.includes(prop) ? curSprFrame.frameRect[prop] : curSprFrame.transform[prop]);
+                return;
+            }
         }
-        for(const prop of transformProperties)
-        {
-            curSprFrame.transform[prop] = +frameControls[prop].value;
-        }
-        for(const prop of boolProperties)
-        {
-            curSprFrame.transform[prop] = frameControls[prop].checked;
-        }
-
+        for(const prop of frameProperties) curSprFrame.frameRect[prop] = Number(frameControls[prop].value);
+        for(const prop of transformProperties) curSprFrame.transform[prop] = Number(frameControls[prop].value);
+        for(const prop of boolProperties) curSprFrame.transform[prop] = frameControls[prop].checked;
         curSprFrame._changed = true;
         spriteframes.set($spriteframes);
         drawFrameWithBox(curSprFrame).then(()=>{});
@@ -185,91 +189,72 @@
     };
     function applyModification()
     {
-        const rawValues = [];
-        for(const prop of frameProperties)
+        if(selectedRows.length === 0) return;
+        try
         {
-            rawValues.push([ prop, modificationControls[prop].value ]);
-        }
-        for(const prop of transformProperties)
-        {
-            rawValues.push([ prop, modificationControls[prop].value ]);
-        }
-        for(const prop of boolProperties)
-        {
-            rawValues.push([ prop, modificationControls[prop].value ]);
-        }
-
-        const mathParser = new Parser({ operators: { logical: true } });
-
-        const exprs = new Map(rawValues.map(([prp, exprStr]) => {
-            if(exprStr.length > 0)
+            const parser = new Parser({ operators: { logical: true } });
+            const expressions = new Map<string, any>();
+            for(const prop of [...frameProperties, ...transformProperties, ...boolProperties])
             {
-                return [prp, mathParser.parse(exprStr)];
+                const raw = modificationControls[prop]?.value?.trim() || "";
+                expressions.set(prop, raw ? parser.parse(raw) : null);
             }
-            else
-            {
-                return [ prp, null ];
-            }
-        }));
-        // console.log(exprs);
-        
-        spriteframes.update((prev) => {
-            for(const idx of selectedRows)
-            {
+
+            const updates = selectedRows.filter((idx) => idx >= 0 && idx < $spriteframes.length).map((idx) => {
+                const frame = $spriteframes[idx].clone();
                 for(const prop of frameProperties)
                 {
-                    const expr = exprs.get(prop);
+                    const expr = expressions.get(prop);
                     if(expr)
                     {
-                        prev[idx].frameRect[prop] = Math.floor(expr.evaluate({ value: prev[idx].frameRect[prop] }));
+                        const value = Number(expr.evaluate({ value: frame.frameRect[prop] }));
+                        if(!Number.isFinite(value) || (['frameWidth', 'frameHeight'].includes(prop) && value < 1)) throw new Error("Invalid frame value");
+                        frame.frameRect[prop] = Math.floor(value);
                     }
                 }
                 for(const prop of transformProperties)
                 {
-                    const expr = exprs.get(prop);
+                    const expr = expressions.get(prop);
                     if(expr)
                     {
-                        prev[idx].transform[prop] = Math.floor(exprs.get(prop).evaluate({ value: prev[idx].transform[prop] }));
+                        const value = Number(expr.evaluate({ value: frame.transform[prop] }));
+                        if(!Number.isFinite(value) || value < 1) throw new Error("Invalid image size");
+                        frame.transform[prop] = Math.floor(value);
                     }
                 }
                 for(const prop of boolProperties)
                 {
-                    const expr = exprs.get(prop);
-                    if(expr)
-                    {
-                        prev[idx].transform[prop] = !!(exprs.get(prop).evaluate({ value: prev[idx].transform[prop] }));
-                    }
+                    const expr = expressions.get(prop);
+                    if(expr) frame.transform[prop] = !!expr.evaluate({ value: frame.transform[prop] });
                 }
+                frame._changed = true;
+                return [idx, frame] as [number, SpriteFrameData];
+            });
 
-                prev[idx]._changed = true;
-            }
-            return prev;
-        });
-        _handleRowClick(currSelectedRow);
-        drawFrameWithBox($spriteframes[currSelectedRow]).then(() => {});
+            spriteframes.update((prev) => {
+                for(const [idx, frame] of updates) prev[idx] = frame;
+                return prev;
+            });
 
-        showGroupChangeModal = false; // close modal
-
-        const getCheckBox = (childElems: HTMLCollection) => { // helper to get checkbox element of a row
-            for (const kid of childElems) {
-                if(kid.children.length === 1)
-                {
-                    return kid.children[0];
-                }
-            }
-            return null;
-        };
-        
-        for (const rowIndex of selectedRows) {
-            const _row = rows[rowIndex];
-            const chkbx = getCheckBox(_row.children);
-            if(chkbx)
+            const currentIndex = currSelectedRow;
+            selectedRows = [];
+            for(const row of rows)
             {
-                const checkboxElem: HTMLInputElement = chkbx as HTMLInputElement;
-                checkboxElem.checked = false;
+                const checkbox = row?.querySelector('input[type="checkbox"]') as HTMLInputElement;
+                if(checkbox) checkbox.checked = false;
+            }
+            showGroupChangeModal = false;
+            if(currentIndex !== null && currentIndex < $spriteframes.length)
+            {
+                _handleRowClick(currentIndex);
+                drawFrameWithBox($spriteframes[currentIndex]).then(()=>{});
             }
         }
-        selectedRows = [];
+        catch(error)
+        {
+            console.error("Could not apply frame modifications:", error);
+            alert("The expression is invalid or produces an unsupported value. No changes were applied.");
+        }
     }
 </script>
 
@@ -321,7 +306,7 @@
         <div>
             <div id="mini-table-view">
                 <div class="mini-controls-horizontal">
-                    <button disabled={$spriteframes.length < 1} on:click={async () => { _handleRowClick(((currSelectedRow - 1) < 0 ? $spriteframes.length - 1 : currSelectedRow - 1)); await drawFrameWithBox($spriteframes[currSelectedRow]); }}>&lt; Previous</button>
+                    <button disabled={$spriteframes.length < 1} on:click={async () => { const index = currSelectedRow === null ? 0 : (currSelectedRow - 1 + $spriteframes.length) % $spriteframes.length; _handleRowClick(index); await drawFrameWithBox($spriteframes[index]); }}>&lt; Previous</button>
                     <table class="not-selectable">
                         <thead>
                             <th></th>
@@ -331,14 +316,14 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td><input disabled={$spriteframes.length < 1 || currSelectedRow === null} type="checkbox" name="test" id="test" checked={selectedRows.indexOf(currSelectedRow) >= 0} on:change={async (e)=>{ _handleRowClick(currSelectedRow); await drawFrameWithBox($spriteframes[currSelectedRow]); onRowChecked(e, currSelectedRow); }}></td>
+                                <td><input disabled={$spriteframes.length < 1 || currSelectedRow === null} type="checkbox" name="test" id="test" checked={currSelectedRow !== null && selectedRows.indexOf(currSelectedRow) >= 0} on:change={(e)=>{ if(currSelectedRow !== null) onRowChecked(e, currSelectedRow); }}></td>
                                 <td>{curSprFrame && curSprFrame.animationPrefix}</td>
                                 <td>{curSprFrame && curSprFrame.rect.width}</td>
                                 <td>{curSprFrame && curSprFrame.rect.height}</td>
                             </tr>
                         </tbody>
                     </table>
-                    <button disabled={$spriteframes.length < 1} on:click={async () => { _handleRowClick((currSelectedRow + 1) % $spriteframes.length); await drawFrameWithBox($spriteframes[currSelectedRow]); }}>Next &gt;</button>
+                    <button disabled={$spriteframes.length < 1} on:click={async () => { const index = currSelectedRow === null ? 0 : (currSelectedRow + 1) % $spriteframes.length; _handleRowClick(index); await drawFrameWithBox($spriteframes[index]); }}>Next &gt;</button>
                 </div>
                 <p>{tr("selectedFrames")} {selectedRows.length} {tr("frames")}</p>
                 <button disabled={selectedRows.length < 1} on:click={() => showGroupChangeModal = true}>{tr("modifySelection")}</button>
@@ -389,7 +374,7 @@
             </div>
         </div>
     </div>
-    <button class="modify-btn-large-screen" on:click={() => showGroupChangeModal = true}>{tr("modifySelected")}</button>
+    <button class="modify-btn-large-screen" disabled={selectedRows.length === 0} on:click={() => showGroupChangeModal = true}>{tr("modifySelected")}</button>
 </Modal>
 
 <Modal bind:showModal={showGroupChangeModal}>
@@ -429,7 +414,7 @@
                 <input bind:this={modificationControls.flipY} type="text" name="mod-flip-y" id="mod-flip-y">
             </label>
         </div>
-        <button on:click={applyModification}>{tr("modify")}</button>
+        <button disabled={selectedRows.length === 0} on:click={applyModification}>{tr("modify")}</button>
         <p>{tr("noteExpression")} <strong><code>value + 3</code></strong></p>
         <p>{tr("expressionCurrent")} '<code>value</code>')</p>
         <p>{tr("expressionBoolean")} '<code><i>not</i> value</code>' (and the only values allowed are <code>true</code> and <code>false</code> )</p>

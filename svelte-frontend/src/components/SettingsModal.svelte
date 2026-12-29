@@ -67,7 +67,7 @@
             </label>
             <label for="padding">
                 {tr("imagePadding")}
-                <input type="number" name="padding" id="padding" bind:value={settings.padding} min="0" max="20" />
+                <input type="number" name="padding" id="padding" bind:value={settings.padding} min="0" max="20" step="1" on:change={(e)=>{ const input=e.currentTarget as HTMLInputElement; settings.padding=Math.min(20,Math.max(0,Math.floor(Number(input.value)||0))); input.value=String(settings.padding); }} />
             </label>
             <label for="clip-to-bb">
                 <input type="checkbox" name="clip-to-bb" id="clip-to-bb" bind:checked={settings.clipToBoundingBox} />
@@ -101,7 +101,7 @@
             </label>
             <br>
             <label for="n-trim-chars-xml">
-                <input type="number" name="n-trim-chars-xml" id="n-trim-chars-xml" min="-1" max="10" bind:value={settings.xmlAnimPrefixTrimChars}>
+                <input type="number" name="n-trim-chars-xml" id="n-trim-chars-xml" min="-1" max="10" step="1" bind:value={settings.xmlAnimPrefixTrimChars} on:change={(e)=>{ const input=e.currentTarget as HTMLInputElement; settings.xmlAnimPrefixTrimChars=Math.min(10,Math.max(-1,Math.floor(Number(input.value)||0))); input.value=String(settings.xmlAnimPrefixTrimChars); }}>
                 {tr("trimDigits")}
             </label>
         </fieldset>

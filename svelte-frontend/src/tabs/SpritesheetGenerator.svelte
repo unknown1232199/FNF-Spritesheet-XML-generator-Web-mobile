@@ -11,6 +11,12 @@
     let rangeStartIdx: number | null = null;
     let rangeEndIdx: number | null = null;
 
+    $: if(!rangeSelectionMode)
+    {
+        rangeStartIdx = null;
+        rangeEndIdx = null;
+    }
+
     function onRangeClick(index: number)
     {
         if(rangeSelectionMode)

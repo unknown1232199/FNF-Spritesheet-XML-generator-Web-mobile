@@ -27,8 +27,15 @@
 
     $: menuDiv && (menuDiv.style.transform = `translateX(${dropupLeft-15}px)`);
 
-    function onClickHandler(e) {
-        if(menuDiv && e.target !== menuDiv)
+    function onClickHandler(e: MouseEvent) {
+        const target = e.target;
+        if(!menuDiv || !(target instanceof Element)) return;
+
+        if(menuDiv.contains(target))
+        {
+            if(target.closest('button')) menuShown = false;
+        }
+        else if(!dropupButton?.contains(target))
         {
             menuShown = false;
         }

@@ -6,7 +6,7 @@ export class AnimationController {
     curFrames: SpriteFrameData[];
     curImgs: HTMLImageElement[];
     curFrameIndex: number;
-    start: number; prev: number;
+    prev: number;
     ticks: number;
     animId: number;
     fps: number;
@@ -16,17 +16,14 @@ export class AnimationController {
     constructor(ctx2d: CanvasRenderingContext2D)
     {
         this.context = ctx2d;
-
         this.curFrames = [];
         this.curImgs = [];
         this.curFrameIndex = 0;
-        this.start = null;
         this.prev = null;
         this.ticks = 0;
         this.animId = null;
         this.fps = 24;
         this.animationScale = 1;
-
         this.isPlaying = false;
     }
 
@@ -35,87 +32,80 @@ export class AnimationController {
         this.curFrames = [];
         this.curImgs = [];
         this.curFrameIndex = 0;
-        this.start = null;
         this.prev = null;
         this.ticks = 0;
     }
 
     tick(timestamp: number)
     {
-        this.start = timestamp;
+        if(!this.isPlaying || this.curFrames.length === 0 || this.curImgs.length === 0)
+        {
+            this.stopAnimation();
+            return;
+        }
+
         if(this.prev === null)
         {
             this.prev = timestamp;
         }
-        const elapsed = this.start - this.prev;
-        this.ticks += elapsed;
-
-        if(this.ticks > 1000/this.fps)
+        else
         {
-            const curFrame = this.curFrames[this.curFrameIndex];
-            const img = this.curImgs[this.curFrameIndex];
-            this.curFrameIndex = (this.curFrameIndex + 1) % this.curFrames.length;
+            // Keep elapsed time instead of dropping the remainder on every frame.
+            this.ticks += Math.min(timestamp - this.prev, 250);
+            this.prev = timestamp;
 
-            this.clearCanvas();
-            
-            this.drawImage(img, curFrame);
-            this.ticks = 0;
+            const safeFps = Math.min(120, Math.max(1, Number(this.fps) || 24));
+            const frameDuration = 1000 / safeFps;
+            let advanced = false;
+
+            while(this.ticks >= frameDuration)
+            {
+                this.ticks -= frameDuration;
+                this.curFrameIndex = (this.curFrameIndex + 1) % this.curFrames.length;
+                advanced = true;
+            }
+
+            if(advanced)
+            {
+                this.clearCanvas();
+                this.drawImage(this.curImgs[this.curFrameIndex], this.curFrames[this.curFrameIndex]);
+            }
         }
+
         this.animId = requestAnimationFrame((ts)=>{ this.tick(ts); });
-        this.prev = this.start;
     }
 
     drawImage(frameImg: HTMLImageElement, rectInfo: SpriteFrameData, withBoundingBox = false, withClipping = false)
     {
+        if(!this.context || !frameImg || !rectInfo) return;
+
         const r = rectInfo.rect;
         const frame = rectInfo.frameRect;
         const transform = rectInfo.transform;
-
-        const flipFactorX = (transform.flipX) ? -1 : 1;
-        const flipFactorY = (transform.flipY) ? -1 : 1;
-
+        const flipFactorX = transform.flipX ? -1 : 1;
+        const flipFactorY = transform.flipY ? -1 : 1;
         const totalScaleToDrawX = flipFactorX * this.animationScale;
         const totalScaleToDrawY = flipFactorY * this.animationScale;
 
         this.context.save();
-        
         this.context.scale(totalScaleToDrawX, totalScaleToDrawY);
-        if(transform.flipX)
-        {
-            this.context.translate(-transform.newWidth, 0);
-        }
-
-        if(transform.flipY)
-        {
-            this.context.translate(0, -transform.newHeight);
-        }
+        if(transform.flipX) this.context.translate(-transform.newWidth, 0);
+        if(transform.flipY) this.context.translate(0, -transform.newHeight);
 
         this.context.drawImage(
             frameImg,
-            r.x, r.y, r.width, r.height, 
+            r.x, r.y, r.width, r.height,
             -frame.frameX * flipFactorX,
             -frame.frameY * flipFactorY,
             transform.newWidth,
             transform.newHeight
         );
-
         this.context.restore();
 
         if(withClipping)
         {
-            // scuffed clipping logic
-            this.context.clearRect(
-                frame.frameWidth * this.animationScale, 
-                0, 
-                this.context.canvas.width, 
-                this.context.canvas.height
-            );
-            this.context.clearRect(
-                0, 
-                frame.frameHeight * this.animationScale, 
-                this.context.canvas.width, 
-                this.context.canvas.height
-            );
+            this.context.clearRect(frame.frameWidth * this.animationScale, 0, this.context.canvas.width, this.context.canvas.height);
+            this.context.clearRect(0, frame.frameHeight * this.animationScale, this.context.canvas.width, this.context.canvas.height);
         }
 
         if(withBoundingBox)
@@ -124,51 +114,53 @@ export class AnimationController {
             this.context.rect(0, 0, frame.frameWidth * this.animationScale, frame.frameHeight * this.animationScale);
             this.context.stroke();
         }
-
     }
 
     async _prepFrameImages()
     {
-        // avoid repeatedly making html Image elements from big spritesheet images. cache them here instead
         const imgCache: Map<string, HTMLImageElement> = new Map();
-        for (const frame of this.curFrames)
+        for(const frame of this.curFrames)
         {
-            let curimg = null;
+            let curimg: HTMLImageElement;
             if(frame.type === 'spritesheet_frame')
             {
                 if(!imgCache.has(frame.spritesheetId))
                 {
-                    const himg = await makeImage(frame);
-                    imgCache.set(frame.spritesheetId, himg);
-                    curimg = himg;
+                    const image = await makeImage(frame);
+                    imgCache.set(frame.spritesheetId, image);
                 }
-                else
-                {
-                    curimg = imgCache.get(frame.spritesheetId);
-                }
+                curimg = imgCache.get(frame.spritesheetId);
             }
             else
             {
                 curimg = await makeImage(frame);
             }
-
             this.curImgs.push(curimg);
         }
     }
 
     async initFrames(frames: SpriteFrameData[])
     {
-        // console.log("Playing animation....")
-        this.curFrames = frames;
+        this.stopAnimation();
+        this.curFrames = [...(frames || [])];
         this.curFrameIndex = 0;
         this.curImgs = [];
+        if(this.curFrames.length === 0) return;
         await this._prepFrameImages();
     }
 
     play()
     {
-        this.animId = requestAnimationFrame((ts)=>{ this.tick(ts); });
+        if(!this.context || this.curFrames.length === 0 || this.curImgs.length !== this.curFrames.length) return;
+        if(this.isPlaying) return;
+
+        this.curFrameIndex = 0;
+        this.prev = null;
+        this.ticks = 0;
         this.isPlaying = true;
+        this.clearCanvas();
+        this.drawImage(this.curImgs[0], this.curFrames[0]);
+        this.animId = requestAnimationFrame((ts)=>{ this.tick(ts); });
     }
 
     stopAnimation()
@@ -184,8 +176,7 @@ export class AnimationController {
 
     clearCanvas()
     {
-        const widthToClear = this.context.canvas.width;
-        const heightToClear = this.context.canvas.height;
-        this.context.clearRect(0, 0, widthToClear, heightToClear);
+        if(!this.context) return;
+        this.context.clearRect(0, 0, this.context.canvas.width, this.context.canvas.height);
     }
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+    import { onMount, onDestroy } from 'svelte';
     import type { SpriteFrameData } from '../spriteframedata';
     import { AnimationController } from '../animationcontroller';
     import { spriteframes, spritesheet_map } from '../stores';
@@ -16,6 +16,7 @@
     let showImage = false;
 
     let animController: AnimationController;
+    let frameObserver: IntersectionObserver;
     onMount(()=>{
         const obs = new IntersectionObserver(async (entries, observer)=>{
             const canv = entries[0];
@@ -36,11 +37,15 @@
             rootMargin: "0px",
             threshold: [0.1, 0.2] // [0.25, 0.5, 0.75]
         });
+        frameObserver = obs;
         obs.observe(frameDiv);
 
-
-        // set up animation controller to draw the frame
         animController = new AnimationController(frameCanvas.getContext('2d'));
+    });
+
+    onDestroy(()=>{
+        frameObserver?.disconnect();
+        animController?.stopAnimation();
     });
 
     $: {
@@ -81,6 +86,7 @@
         if(!rangeSelectionMode)
         {
             frameInfo.selected = !frameInfo.selected;
+            spriteframes.set($spriteframes);
         }
         else
         {

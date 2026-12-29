@@ -11,6 +11,7 @@
 
     let isLegacy = false;
     let selectedFiles: File[] = [];
+    let isGenerating = false;
     let displayImg: HTMLImageElement = null;
     let loadingDlg: HTMLDialogElement = null;
 
@@ -37,70 +38,73 @@
 
     async function makeIcongrid()
     {
-        if(!isLegacy)
+        if(isGenerating) return;
+        if(selectedFiles.length === 0)
         {
-            const { IconPacker } = wasm;
-            const iconPacker = IconPacker.new();
-    
-            if(selectedFiles.length > 0)
-            {
-                loadingDlg.showModal();
-                for(let f of selectedFiles)
-                {
-                    iconPacker.add_image(await f.arrayBuffer());
-                }
-        
-                let finalImageBytes = iconPacker.make_packed_image();
-                displayImg.setAttribute('src', 'data:image/png;base64,' + base64EncArr(finalImageBytes))
-                loadingDlg.close();
-        
-                let iconFilename = `icon-${charname !== undefined ? charname : 'character'}.png`;
-                saveFile(finalImageBytes, iconFilename);
-            }
-            else
-            {
-                alert(tr("noIcons"));
-            }
+            alert(tr("noIcons"));
+            return;
         }
-        else
+        if(isLegacy && !curIcongrid)
         {
-            if(selectedFiles.length > 0)
+            alert(tr("noIcongrid"));
+            return;
+        }
+
+        isGenerating = true;
+        loadingDlg?.showModal();
+        try
+        {
+            let finalBytes: Uint8Array;
+            let filename: string;
+            if(!isLegacy)
             {
-                if(curIcongrid !== null)
-                {
-                    loadingDlg.showModal();
-                    const icongridBytes = new Uint8Array(await curIcongrid.arrayBuffer());
-                    const imgBytesArray = [];
-                    for(let f of selectedFiles)
-                    {
-                        imgBytesArray.push(arrayBufferToBase64(await f.arrayBuffer()));
-                    }
-                    const finalBytes = wasm.make_icongrid_legacy(icongridBytes, imgBytesArray);
-                    displayImg.setAttribute('src', 'data:image/png;base64,' + base64EncArr(finalBytes));
-                    loadingDlg.close();
-                    saveFile(finalBytes, 'iconGrid.png');
-                }
-                else
-                {
-                    alert(tr("noIcongrid"));
-                }
+                const { IconPacker } = wasm;
+                const packer = IconPacker.new();
+                for(const file of selectedFiles) packer.add_image(await file.arrayBuffer());
+                finalBytes = packer.make_packed_image();
+                filename = `icon-${charname?.trim() || 'character'}.png`;
             }
             else
             {
-                alert("No icons selected! Please select some icons");
+                const gridBytes = new Uint8Array(await curIcongrid.arrayBuffer());
+                const imageBytes = [];
+                for(const file of selectedFiles) imageBytes.push(arrayBufferToBase64(await file.arrayBuffer()));
+                finalBytes = wasm.make_icongrid_legacy(gridBytes, imageBytes);
+                filename = 'iconGrid.png';
             }
+            displayImg?.setAttribute('src', 'data:image/png;base64,' + base64EncArr(finalBytes));
+            await saveFile(finalBytes, filename);
+        }
+        catch(error)
+        {
+            console.error("Could not generate icon grid:", error);
+            alert("Could not generate the icon grid. Check the selected PNG files and try again.");
+        }
+        finally
+        {
+            if(loadingDlg?.open) loadingDlg.close();
+            isGenerating = false;
         }
     }
 
     async function onIcongridAdd(e: Event)
     {
-        curIcongrid = (e.target as HTMLInputElement).files[0];
-        displayImg.setAttribute('src', 'data:image/png;base64,' + arrayBufferToBase64(await curIcongrid.arrayBuffer()));
+        const file = (e.currentTarget as HTMLInputElement).files?.[0];
+        if(!file) return;
+        curIcongrid = file;
+        displayImg?.setAttribute('src', 'data:image/png;base64,' + arrayBufferToBase64(await file.arrayBuffer()));
     }
 
     function clearFiles(_:any)
     {
         selectedFiles = [];
+        displayImg?.removeAttribute('src');
+    }
+
+    function clearIcongrid()
+    {
+        curIcongrid = null;
+        displayImg?.removeAttribute('src');
     }
 
     onDestroy(()=>{
@@ -130,13 +134,13 @@
         {tr("legacyMode")}
     </label>
     <p>{tr("iconsSelected")} {selectedFiles.length}</p>
-    <button on:click={clearFiles}>{tr("clearIcons")}</button>
+    <button disabled={selectedFiles.length === 0 || isGenerating} on:click={clearFiles}>{tr("clearIcons")}</button>
     {#if isLegacy}
         <button id="add-icongrid" on:click={(_) => openFileDialog(onIcongridAdd, 'image/png', false) }>{tr("addIcongrid")}</button>
-        <button id="clear-icongrid" on:click={()=>{ curIcongrid = null; }}>{tr("clearIcongrid")}</button>
+        <button id="clear-icongrid" disabled={!curIcongrid || isGenerating} on:click={clearIcongrid}>{tr("clearIcongrid")}</button>
     {/if}
     <button id="add-icons" on:click={(_)=>openFileDialog(onFileSelection, 'image/png')}>{tr("addIcons")}</button>
-    <button id="generate-grid" on:click={makeIcongrid}>{tr("generateIcongrid")}</button>
+    <button id="generate-grid" disabled={selectedFiles.length === 0 || isGenerating || (isLegacy && !curIcongrid)} on:click={makeIcongrid}>{tr("generateIcongrid")}</button>
 </div>
 
 <style>

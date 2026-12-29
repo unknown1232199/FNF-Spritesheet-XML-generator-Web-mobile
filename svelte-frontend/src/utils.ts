@@ -29,10 +29,14 @@ export function openFileDialog(onSelectFile: (e: Event)=>void, fileFilter: strin
 
     document.body.append(felem);
 
-    felem.onchange = (e)=>{
-        onSelectFile(e);
-        document.body.removeChild(felem);
+    const cleanup = () => {
+        if(felem.parentElement) felem.parentElement.removeChild(felem);
     };
+    felem.addEventListener('change', (e)=>{
+        onSelectFile(e);
+        cleanup();
+    }, { once: true });
+    felem.addEventListener('cancel', cleanup, { once: true });
 
     felem.click();
 
